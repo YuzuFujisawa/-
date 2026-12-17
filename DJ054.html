@@ -105,7 +105,10 @@ const dec=(s,t)=>{const a=atob(D[s]),b=new Uint8Array(a.length);for(let i=0;i<a.
 const q=dec('q',Uint16Array),t=dec('t',Uint16Array),base=dec('p',Float32Array),keys=dec('keys',Int16Array),pos=base.slice(),nv=D.nv,ne=D.ne,n=nv+2*ne,L=pos.length;
 const body=new Uint32Array(q.length/4*6),ear=new Uint32Array(t.length*2);for(let i=0,j=0;i<q.length;i+=4,j+=6){body[j]=q[i];body[j+1]=q[i+1];body[j+2]=q[i+2];body[j+3]=q[i];body[j+4]=q[i+2];body[j+5]=q[i+3]}
 for(let i=0;i<t.length;i++){ear[i]=nv+t[i];ear[ear.length-1-i]=nv+ne+t[i]}
-const scene=new T.Scene(),cam=new T.OrthographicCamera(-180,180,180,-180,1,2400),rend=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rend.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-180,180,180,-180,1,2400),rend=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});// Keep the geometry and export precision unchanged; cap only the mobile framebuffer.
+const mobilePreview=matchMedia('(pointer: coarse)').matches;
+function previewDpr(w,h){const cap=mobilePreview?1.5:2,budget=mobilePreview?750000:3000000;return Math.max(.5,Math.min(devicePixelRatio||1,cap,Math.sqrt(budget/Math.max(1,w*h))))}
+rend.setPixelRatio(previewDpr(vp.clientWidth,vp.clientHeight));
 const attr=new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage);
 function piece(indices,color){let g=new T.BufferGeometry();g.setAttribute('position',attr);g.setIndex(new T.BufferAttribute(indices,1));let ob=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.73,side:T.DoubleSide}));ob.frustumCulled=false;scene.add(ob);return ob}
 const ivory=0xffe5cd,head=piece(body,ivory),ears=piece(ear,ivory),face=piece(dec('f',Uint32Array),ivory),rear=piece(dec('b',Uint32Array),0x93c4c7);
@@ -288,10 +291,16 @@ function drawSeat(part,isCup,show){if(!show)return actual(part);
  geom.setAttribute('position',new T.BufferAttribute(xyz,3));geom.setAttribute('color',new T.BufferAttribute(c,3));geom.computeVertexNormals();let ob=new T.Mesh(geom,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.76}));oralGroup.add(ob);return ob}
 function mountInfo(){let k=sampleView;const a=$('mountHint');a.hidden=!sampleView||!state.mouth[1];a.textContent=['','拖动旋转 · 双指缩放 · 按住对比看零点','青色：前脸内侧的定位台阶','左边是前脸 · 右边是整块口腔','青色：口腔外圈的涂胶面',''][k]}
 
-function audit(g){let {v,f}=g,edges=new Set(),vol=0,areaMin=Infinity,N=v.length/3;
- for(let i=0;i<f.length;i+=3){let a=f[i],b=f[i+1],c=f[i+2];for(let j=0;j<3;j++){let l=f[i+j],r=f[i+(j+1)%3],u=l*N+r;if(edges.has(u))throw Error('重复边，已停止导出');if(!edges.delete(r*N+l))edges.add(u)}
+function audit(g){let {v,f}=g,N=v.length/3,vol=0,areaMin=Infinity;
+ if(!Number.isInteger(N)||!N||!f.length||f.length%3||!v.every(Number.isFinite)||2*N*N>Number.MAX_SAFE_INTEGER)throw Error('网格数据无效，已停止导出');
+ // Sort packed undirected edges with orientation bit; exactly two opposite uses per edge.
+ // Unlike pair cancellation, this also detects an edge shared by four triangles.
+ let edges=new Float64Array(f.length);
+ for(let i=0;i<f.length;i+=3){let a=f[i],b=f[i+1],c=f[i+2];for(let j=0;j<3;j++){let l=f[i+j],r=f[i+(j+1)%3];if(!Number.isInteger(l)||!Number.isInteger(r)||l<0||r<0||l>=N||r>=N||l===r)throw Error('三角面索引无效，已停止导出');edges[i+j]=2*(Math.min(l,r)*N+Math.max(l,r))+(l>r?1:0)}
  a*=3;b*=3;c*=3;let u=v[b]-v[a],d=v[b+1]-v[a+1],w=v[b+2]-v[a+2],r=v[c]-v[a],s=v[c+1]-v[a+1],t=v[c+2]-v[a+2],x=d*t-w*s,y=w*r-u*t,z=u*s-d*r;vol+=v[a]*x+v[a+1]*y+v[a+2]*z;areaMin=Math.min(areaMin,x*x+y*y+z*z)}
- if(edges.size||!(vol>0)||!(areaMin>1e-16))throw Error('网格未闭合或退化，请调整嘴型');return {triangles:f.length/3,volume:Math.round(vol/6),edges:edges.size}}
+ edges.sort();
+ for(let i=0;i<edges.length;i+=2){let e=edges[i];if(e%2!==0||edges[i+1]!==e+1||edges[i+2]===e)throw Error('网格边界、法线方向或非流形边异常，已停止导出')}
+ if(!Number.isFinite(vol)||!(vol>0)||!(areaMin>1e-16))throw Error('网格体积或退化面异常，请调整模型');return {triangles:f.length/3,volume:Math.round(vol/6),edges:0}}
 function binary(g){let {v,f}=g,ab=new ArrayBuffer(84+50*f.length/3),d=new DataView(ab);new Uint8Array(ab).set(new TextEncoder().encode('DJ05.4 | A mount | test model | mm'));d.setUint32(80,f.length/3,true);let k=84;function put(x){d.setFloat32(k,x,true);k+=4}
  for(let i=0;i<f.length;i+=3){let a=f[i]*3,b=f[i+1]*3,c=f[i+2]*3,u=v[b]-v[a],h=v[b+1]-v[a+1],w=v[b+2]-v[a+2],r=v[c]-v[a],s=v[c+1]-v[a+1],t=v[c+2]-v[a+2],x=h*t-w*s,y=w*r-u*t,z=u*s-h*r,n=Math.hypot(x,y,z);put(x/n);put(y/n);put(z/n);for(let j of [a,b,c]){put(v[j]);put(v[j+1]);put(v[j+2])} k+=2}return new Uint8Array(ab)}
 
@@ -316,7 +325,7 @@ function draw(){pending=false;const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h
  updateMesh(s);paint(s);let gap=split?39:0;face.visible=rear.visible=split;head.visible=!split;ears.position.y=face.position.y=-gap/2;rear.position.y=gap/2;
  const ratio=w/h,scale=Math.max(337/Math.max(.45,1-88/h),(321+gap)/ratio)/zoom;cam.left=-scale*ratio/2;cam.right=-cam.left;cam.top=scale/2;cam.bottom=-cam.top;cam.updateProjectionMatrix();cam.up.set(0,0,1);
  cam.position.set(pan+900*Math.sin(yaw)*Math.cos(pitch),21-900*Math.cos(yaw)*Math.cos(pitch),center+900*Math.sin(pitch));cam.lookAt(pan,21,center);syncOral(s,gap);rend.render(scene,cam);frameId++}
-function request(){if(!pending){pending=true;requestAnimationFrame(draw)}}new ResizeObserver(()=>{rend.setSize(vp.clientWidth,vp.clientHeight,false);request()}).observe(vp);
+function request(){if(!pending){pending=true;requestAnimationFrame(draw)}}new ResizeObserver(()=>{const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;const ratio=previewDpr(w,h);if(rend.getPixelRatio()!==ratio)rend.setPixelRatio(ratio);rend.setSize(w,h,false);request()}).observe(vp);
 function selectRow(id,i){[...$(id).children].forEach((b,k)=>b.classList.toggle('on',k===i))}
 function view(i){sampleView=0;if(i===4&&split)i=0;split=i===4;selectRow('views',i);yaw=[0,.72,Math.PI/2,0,1.41][i];pitch=pan=0;zoom=i===3?(group===3?2.7:1.59):1;center=i===3?(group===3?-106:-53):0;request()}
 Array.from($('views').children).forEach((b,i)=>b.onclick=()=>view(i));
@@ -984,7 +993,7 @@ function fullFiles04(s,out){let files={},txt=fflate.strToU8;let info=[];for(let 
  files['DJ054.json']=txt(J({...s,dentalRev:54}));files['README.txt']=txt(['蘑菇莎捏脸屋 DJ05.4 · 树脂几何试配版','单位 mm。前脸 front，后壳 back，张嘴才有独立口腔 insert。共同装配坐标，请分别排版。','眼型'+(s.index+1)+' / '+(s.mouth[1]?variants[s.oral]:'闭嘴')+' / 视窗参数 '+s.port.join(', '),'A 型随形台阶粘合。牙舌与口腔一体，勿与 DJ04 混装。先干装，少量点胶于口腔宽边，避开嘴沿。确认胶材兼容且完全固化后再试配。','抽厚目标约 3.15 mm，开口边、颈口、耳根和台阶需人工复核。接缝沿 Y 预留 0.48 mm，穿带孔需另配固定。','未适配头围、身高、视线或特定机器。未验证最小壁厚、切片支撑、实物收缩或佩戴安全。先试口腔、视线及连接，再决定整头试印。',...info].join('\n'));return fflate.zipSync(files,{level:1})}
 async function solidKernel04(){if(!kernel4)kernel4=ManifoldLoader({locateFile:n=>n,wasmBinary:Uint8Array.from(atob(solidBytes),x=>x.charCodeAt(0))}).then(k=>{k.setup();return k});return kernel4}
 async function build04(){if(working4)return;working4=true;clear4();const msg=$('msg4'),controls=$('whole').querySelectorAll('button,input');controls.forEach(e=>e.disabled=true);
- try{const next=()=>new Promise(r=>setTimeout(r,25));msg.textContent='加载离线运算库…';await next();let K=await solidKernel04(),s=clean(state);updateMesh(s);msg.textContent='正在生成前后壳，请保持页面打开…';await next();let out=headBuild(K,s);msg.textContent='检查完成，正在打包…';await next();zip4=fullFiles04(s,out);$('get4').hidden=false;msg.textContent='已生成 '+(out.insert?'三件':'两件')+' · '+(zip4.length/1048576).toFixed(1)+' MB · 仅供试配'}catch(e){msg.textContent='生成中止 · '+(e.message||String(e)).slice(0,100)}finally{working4=false;controls.forEach(e=>e.disabled=false)}}
+ try{const next=()=>new Promise(r=>setTimeout(r,25));msg.textContent='加载离线运算库…';await next();let K=await solidKernel04(),s=clean(state);updateMesh(s);msg.textContent='正在生成前后壳，请保持页面打开…';await next();let out=headBuild(K,s);msg.textContent='检查完成，正在打包…';await next();zip4=fullFiles04(s,out);$('get4').hidden=false;msg.textContent='已生成 '+(out.insert?'三件':'两件')+' · '+[out.front,out.back,out.insert].filter(Boolean).reduce((sum,g)=>sum+g.f.length/3,0).toLocaleString('zh-CN')+' 三角面 · '+(zip4.length/1048576).toFixed(1)+' MB · 仅供试配'}catch(e){msg.textContent='生成中止 · '+(e.message||String(e)).slice(0,100)}finally{working4=false;controls.forEach(e=>e.disabled=false)}}
 $('run4').onclick=build04;$('get4').onclick=()=>{if(zip4)download('DJ054-fit.zip',zip4)};
 
 
