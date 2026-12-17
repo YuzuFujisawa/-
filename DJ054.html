@@ -473,9 +473,18 @@ function lipWell(s,m){let F=field(s),p=lipXY(m),v=[],f=[],shade=[];
  let N=p.length;for(let b=0;b<7;b++)for(let j=0;j<N;j++){let i=b*N+j,k=b*N+(j+1)%N;f.push(i,k,i+N,k,k+N,i+N)}
  for(let j=1;j<N-1;j++)f.push(7*N,7*N+j,7*N+j+1);
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('color',new T.Float32BufferAttribute(shade,3));geo.setIndex(f);geo.computeVertexNormals();const ob=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.9}));oralGroup.add(ob)}
+// Tiny LRU of unmodified preview buffers, never used by STL or boolean exports.
+const previewPartsCache=new Map(),previewArchCache=new Map();
+function oralPreviewKey(s){return JSON.stringify([s.face,s.mouth,s.oral,s.dent,s.toothGauge||0])}
+function memoPreview(cache,key,build){
+ if(cache.has(key)){const v=cache.get(key);cache.delete(key);cache.set(key,v);return v}
+ const v=build();cache.set(key,v);if(cache.size>2)cache.delete(cache.keys().next().value);return v
+}
+function previewParts(s){return memoPreview(previewPartsCache,oralPreviewKey(s),()=>makeParts(s))}
+function previewArch(s){return memoPreview(previewArchCache,oralPreviewKey(s),()=>archMesh(s,spec(s),field(s),false))}
 function syncOral(s,gap){mountInfo();$('section51').hidden=sampleView!==5||!s.mouth[1];if(sampleView===5)$('mountHint').hidden=true;let m=spec(s);previewMouth(s);openUniform.value=m.op?1:0;oralGroup.position.y=sampleView?0:-gap/2;
  let sig=JSON.stringify([s.mouth,s.face,sampleView,s.oral,s.dent,s.toothGauge]);if(partSig!==sig){partSig=sig;disposeGroup();built=null;
- if(sampleView){built=makeParts(s);if(sampleView===5&&built.bowl){toothProfile(s,built)}else{if(sampleView!==4||!built.bowl)drawSeat(built.plate,false,built.bowl&&sampleView===2);if(built.bowl&&sampleView!==2){let o=drawSeat(built.bowl,true,sampleView===4);if(sampleView===3)o.position.y=34;if(s.oral>1)previewTeeth(s).position.y=o.position.y}}}
+ if(sampleView){built=previewParts(s);if(sampleView===5&&built.bowl){toothProfile(s,built)}else{if(sampleView!==4||!built.bowl)drawSeat(built.plate,false,built.bowl&&sampleView===2);if(built.bowl&&sampleView!==2){let o=drawSeat(built.bowl,true,sampleView===4);if(sampleView===3)o.position.y=34;if(s.oral>1)previewTeeth(s).position.y=o.position.y}}}
  else if(m.op)showWell(s,m)}
  if(sampleView){head.visible=ears.visible=face.visible=rear.visible=false;let d=field(s)(0,m.cy)+(sampleView===3?24:sampleView===4?9:6);let span=(built.limit*2+11)*(sampleView===3?1.44:1);
  let w=vp.clientWidth,h=vp.clientHeight,ratio=w/h,sc=Math.max(span/ratio,(built.B*2+16)*h/Math.max(110,h-95))/zoom;
@@ -727,7 +736,7 @@ function toothProfile(s,p){
  ctx.fillStyle='#132632';ctx.fillRect(0,0,1080,108);ctx.fillRect(0,799,1080,81);ctx.font='bold 37px system-ui';ctx.fillStyle='#f3f7f7';ctx.fillText('← 脸外',42,66);ctx.fillText('口腔内侧 →',490,66);ctx.font='36px system-ui';ctx.fillStyle=cream;ctx.fillText('前脸',55,852);ctx.fillStyle=mint;ctx.fillText(s.oral>1?'牙排与口腔一体':'口腔',214,852);ctx.fillStyle='#cadbe2';ctx.fillText('剖切位置 '+x.toFixed(1)+' mm',682,852);
 }
 
-function previewTeeth(s){return actual(archMesh(s,spec(s),field(s),false),new T.MeshStandardMaterial({color:0xffe5cd,side:T.DoubleSide,roughness:.74}))}
+function previewTeeth(s){return actual(previewArch(s),new T.MeshStandardMaterial({color:0xffe5cd,side:T.DoubleSide,roughness:.74}))}
 
 function showWell(s,m){
  const lip=lipTool(m,field(s),true);
