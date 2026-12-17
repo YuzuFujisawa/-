@@ -1,0 +1,21 @@
+#printQA{margin:14px 0;padding:13px;border:1px solid #4d6873;border-radius:12px;background:#12222b}
+#printQA[hidden],#printQA-ack-row[hidden]{display:none!important}
+#printQA h3{font-size:16px;margin:0 0 8px}
+#printQA p{margin:4px 0;line-height:1.45;overflow-wrap:anywhere;font-size:12px}
+#printQA-summary{font-size:14px!important;font-weight:650;padding-bottom:7px}
+.printQA-good{color:#a3e9cf}.printQA-warn{color:#ffd194}.printQA-bad{color:#ffaba5}
+#printQA-list{display:grid;gap:7px}
+.printQA-part{background:#1d2d38;border:1px solid #3f5967;border-radius:9px;padding:8px 10px}
+.printQA-part h4{font-size:13px;margin:0 0 4px;color:#ddedf1}
+.printQA-part.warn{border-color:#89734c}.printQA-part.bad{border-color:#a66060}.printQA-part.good{border-color:#468473}
+#printQA .printQA-note{color:#b5c5cb;margin-top:9px}
+#printQA-ack-row{display:flex;align-items:center;gap:8px;color:#ffd194;min-height:44px;font-size:13px}
+#printQA-ack{accent-color:#a3e9cf;width:20px;height:20px}
+
+#printQA-exports{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0}
+#printQA-exports[hidden],#printQA-report[hidden]{display:none!important}
+#printQA-exports button{width:100%;min-height:44px;border-color:#518d7e;background:#203e3d;color:#bcefe0;text-align:left}
+#printQA-report{width:100%;font-size:13px;margin-top:6px}
+.printQA-surface{display:flex;align-items:center;gap:8px;line-height:1.4;min-height:44px;font-size:14px;color:#c4f1e8}
+#printQA-fit{font-size:13px;line-height:1.5;color:#ffd194;margin:2px 0 12px}
+#printQA-smooth,#printQA-nose{width:20px;height:20px;flex:none;accent-color:#a3e9cf}

@@ -12,15 +12,18 @@ class Element {
   closest(selector){return selector==='button'&&this.name==='button'?this:null}
 }
 const panel=new Element('panel'),tabs=new Element('tabs','nav'),rows=new Element('rows');
-const groups=Object.fromEntries(['presets','views','mouthPicks','fitViews','oralSet','banks53'].map(id=>[id,new Element(id)]));
-const buttons=Array.from({length:5},()=>new Element('','button'));tabs.append(...buttons);panel.append(tabs,rows,...Object.values(groups));
+const groups=Object.fromEntries(['eyeModes','presets','views','mouthPicks','fitViews','oralSet','banks53'].map(id=>[id,new Element(id)]));
+const buttons=Array.from({length:4},()=>new Element('','button'));tabs.append(...buttons);panel.append(tabs,rows,...Object.values(groups));
+groups.eyeModes.append(...Array.from({length:3},()=>new Element('','button')));
 groups.oralSet.append(...Array.from({length:5},()=>new Element('','button')));
 const html=fs.readFileSync(new URL('../DJ054.html',import.meta.url),'utf8');
 const js=fs.readFileSync(new URL('ui-mobile.js',import.meta.url),'utf8');
 const model=fs.readFileSync(new URL('app.js',import.meta.url),'utf8');
 const css=fs.readFileSync(new URL('ui-mobile.css',import.meta.url),'utf8');
-assert.ok(html.includes('<script>'+model+'</script>'),'existing app.js must be emitted verbatim');
-assert.ok(html.includes('<script id="studio-ui-script">'+js+'</script>'));
+const payload=html.match(/<script id="studio-wasm" type="text\/plain">([\s\S]*?)<\/script>/)[1];
+const builtApp=html.match(/<script id="studio-app" type="text\/plain">([\s\S]*?)<\/script>/)[1];
+assert.equal(builtApp.replace('const solidBytes=()=>document.getElementById("studio-wasm").textContent;','const solidBytes="'+payload+'";').replace('atob(solidBytes())','atob(solidBytes)'),model);
+assert.ok(html.includes('<script id="studio-ui-script" type="text/plain">'+js+'</script>'));
 assert.ok(html.includes(css));
 assert.ok(css.includes('#panel[data-preview-expanded="true"] > :not(.panel-switch)'));
 const document={getElementById:id=>id==='previewToggle'?panel.children[0].children.find(x=>x.id===id):({panel,tabs,...groups}[id]||null),createElement:name=>new Element('',name)};

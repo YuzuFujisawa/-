@@ -1,0 +1,5 @@
+#studioBoot{position:absolute;z-index:8;left:50%;top:45%;transform:translate(-50%,-50%);width:min(87%,340px);padding:15px 16px;border:1px solid #485e6b;border-radius:14px;background:#162631f5;text-align:center;color:#e7f4f3;box-shadow:0 8px 24px #0005}
+#studioBoot[hidden],#studioBootRetry[hidden]{display:none!important}
+#studioBootMessage{font-size:14px;line-height:1.55;margin:0 0 6px;overflow-wrap:anywhere}
+#studioBootHelp{font-size:12px;line-height:1.45;color:#b5c5cf;margin:0}
+#studioBootRetry{margin-top:10px;min-height:44px;width:100%}
