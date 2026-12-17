@@ -1,0 +1,12 @@
+<label class="printQA-surface"><input id="printQA-smooth" type="checkbox" checked>鼻部与脸颊光顺 · 仅用于打印 STL</label>
+<label class="printQA-surface"><input id="printQA-nose" type="checkbox" checked aria-describedby="printQA-fit">鼻部内壁补厚 · 仅用于打印 STL</label>
+<p id="printQA-fit">鼻部局部前后净空最多减少 0.90 mm。请核对鼻尖和内衬空间，关闭可保留原内壁。</p>
+<section id="printQA" hidden aria-live="polite">
+  <h3>STL 打印预检</h3>
+  <p id="printQA-summary"></p>
+  <div id="printQA-list"></div>
+  <p class="printQA-note">检测采用实际出件网格。非相邻面筛查排除共享顶点的面，壁厚是抽样而非全局最小值；实体无干涉不代表真实装配公差或佩戴安全。尚未验证切片和实物。</p>
+  <label id="printQA-ack-row" hidden><input id="printQA-ack" type="checkbox"> 我了解薄壁需复查，仅下载几何试件</label>
+  <div id="printQA-exports" hidden aria-label="分件 STL 下载"></div>
+  <button type="button" id="printQA-report" hidden>保存质检报告 JSON</button>
+</section>

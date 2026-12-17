@@ -1,16 +1,28 @@
 
 const $=id=>document.getElementById(id),T=THREE,cv=$('cv'),vp=$('viewport');
 const dec=(s,t)=>{const a=atob(D[s]),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);const out=fflate.unzlibSync(b);return new t(out.buffer,out.byteOffset,out.byteLength/t.BYTES_PER_ELEMENT)};
-const q=dec('q',Uint16Array),t=dec('t',Uint16Array),base=dec('p',Float32Array),keys=dec('keys',Int16Array),pos=base.slice(),nv=D.nv,ne=D.ne,n=nv+2*ne,L=pos.length;
+const q=dec('q',Uint16Array),t=dec('t',Uint16Array),base=dec('p',Float32Array),pos=base.slice(),nv=D.nv,ne=D.ne,n=nv+2*ne,L=pos.length;
+let keys=null;
+function faceKeys(){if(keys===null)keys=dec('keys',Int16Array);return keys}
 const body=new Uint32Array(q.length/4*6),ear=new Uint32Array(t.length*2);for(let i=0,j=0;i<q.length;i+=4,j+=6){body[j]=q[i];body[j+1]=q[i+1];body[j+2]=q[i+2];body[j+3]=q[i];body[j+4]=q[i+2];body[j+5]=q[i+3]}
 for(let i=0;i<t.length;i++){ear[i]=nv+t[i];ear[ear.length-1-i]=nv+ne+t[i]}
+globalThis.studioBoot?.stage('正在初始化 3D 图形环境…');
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-180,180,180,-180,1,2400),rend=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});// Keep the geometry and export precision unchanged; cap only the mobile framebuffer.
+cv.addEventListener('webglcontextlost',()=>globalThis.studioBoot?.contextLost());
+cv.addEventListener('webglcontextrestored',()=>{globalThis.studioBoot?.contextRestored();request()});
+if(rend.debug)rend.debug.onShaderError=(gl,program,vs,fs)=>{
+ const msg=gl.getProgramInfoLog(program)||gl.getShaderInfoLog(vs)||gl.getShaderInfoLog(fs)||'着色器编译失败';
+ console.error(msg);globalThis.studioBoot?.fail('3D 着色器无法运行');
+};
 const mobilePreview=matchMedia('(pointer: coarse)').matches;
 function previewDpr(w,h){const cap=mobilePreview?1.5:2,budget=mobilePreview?750000:3000000;return Math.max(.5,Math.min(devicePixelRatio||1,cap,Math.sqrt(budget/Math.max(1,w*h))))}
 rend.setPixelRatio(previewDpr(vp.clientWidth,vp.clientHeight));
 const attr=new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage);
 function piece(indices,color){let g=new T.BufferGeometry();g.setAttribute('position',attr);g.setIndex(new T.BufferAttribute(indices,1));let ob=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.73,side:T.DoubleSide}));ob.frustumCulled=false;scene.add(ob);return ob}
-const ivory=0xffe5cd,head=piece(body,ivory),ears=piece(ear,ivory),face=piece(dec('f',Uint32Array),ivory),rear=piece(dec('b',Uint32Array),0x93c4c7);
+const ivory=0xffe5cd,head=piece(nv<=65536?Uint16Array.from(body):body,ivory),ears=piece(ear,ivory),face=piece(new Uint32Array(0),ivory),rear=piece(new Uint32Array(0),0x93c4c7);
+face.visible=rear.visible=false;
+let splitLoaded=false;
+function ensureSplit(){if(splitLoaded)return;face.geometry.setIndex(new T.BufferAttribute(dec('f',Uint32Array),1));rear.geometry.setIndex(new T.BufferAttribute(dec('b',Uint32Array),1));splitLoaded=true}
 scene.add(cam);scene.add(new T.HemisphereLight(0xfff7ef,0xd7ddeb,1.22));function light(x,y,z,c,a){let d=new T.DirectionalLight(c,a);d.position.set(x,y,z);cam.add(d,d.target)}light(-.65,.97,1,0xfff2e3,2.13);light(.9,.18,.55,0xddebff,.63);light(.6,.8,-.7,0xffedda,2.0);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), presets=D.eyes;
 const aids=[0,24,40,56,80,104,120,136], labels=['内眼角','上睑 · 内','上睑 · 中','上睑 · 外','外眼角','下睑 · 外','下睑 · 中','下睑 · 内'];
@@ -221,13 +233,18 @@ function paint(s){let sig=JSON.stringify([s.index,s.styles[s.index],s.show,s.fac
  if(group<2&&eyeMode!==0&&s.show){const loop=sightLoop(s),warn=gap2D(pts,loop).mm<3;
   brush.beginPath();loop.forEach(([x,y],i)=>i?brush.lineTo(x,y):brush.moveTo(x,y));brush.closePath();brush.fillStyle=warn?'#ff9061':'#66dfc4';brush.fill();brush.lineWidth=.32;brush.strokeStyle='#112e32';brush.stroke()}
  mapEye.needsUpdate=true}
-function updateMesh(s){let sig=s.face.join(',')+'/'+split;if(sig===lastMesh)return;lastMesh=sig;pos.set(base);for(let j=0;j<4;j++){if(!s.face[j])continue;let k=j*L,m=s.face[j]*.00001;for(let i=0;i<L;i++)pos[i]+=keys[k+i]*m}attr.needsUpdate=true;
+function updateMesh(s){if(split)ensureSplit();let sig=s.face.join(',')+'/'+split;if(sig===lastMesh)return;lastMesh=sig;pos.set(base);for(let j=0;j<4;j++){if(!s.face[j])continue;let k=j*L,m=s.face[j]*.00001,kdata=faceKeys();for(let i=0;i<L;i++)pos[i]+=kdata[k+i]*m}attr.needsUpdate=true;
  for(let ob of [ears,...(split?[face,rear]:[head])])ob.geometry.computeVertexNormals()}
 function draw(){pending=false;const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;let s=state;if(compare){s=empty();if(group===0&&eyeMode===2)s.styles=state.styles;else s.port=state.port;s.index=state.index;s.show=state.show;if(group!==2)s.face=state.face.slice();if(group>=2)s.styles=state.styles;if(group<=2){s.mouth=state.mouth.slice();s.oral=state.oral;s.dent=state.dent.slice();s.toothGauge=state.toothGauge}else if(group===4){s.mouth=state.mouth.slice();s.oral=state.oral}}
  updateMesh(s);paint(s);let gap=split?39:0;face.visible=rear.visible=split;head.visible=!split;ears.position.y=face.position.y=-gap/2;rear.position.y=gap/2;
  const ratio=w/h,scale=Math.max(337/Math.max(.45,1-88/h),(321+gap)/ratio)/zoom;cam.left=-scale*ratio/2;cam.right=-cam.left;cam.top=scale/2;cam.bottom=-cam.top;cam.updateProjectionMatrix();cam.up.set(0,0,1);
- cam.position.set(pan+900*Math.sin(yaw)*Math.cos(pitch),21-900*Math.cos(yaw)*Math.cos(pitch),center+900*Math.sin(pitch));cam.lookAt(pan,21,center);syncOral(s,gap);rend.render(scene,cam);frameId++}
-function request(){if(!pending){pending=true;requestAnimationFrame(draw)}}new ResizeObserver(()=>{const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;const ratio=previewDpr(w,h);if(rend.getPixelRatio()!==ratio)rend.setPixelRatio(ratio);rend.setSize(w,h,false);request()}).observe(vp);
+ cam.position.set(pan+900*Math.sin(yaw)*Math.cos(pitch),21-900*Math.cos(yaw)*Math.cos(pitch),center+900*Math.sin(pitch));cam.lookAt(pan,21,center);syncOral(s,gap);rend.render(scene,cam);frameId++;
+ if(!rend.getContext().isContextLost()&&rend.info.render.triangles>0)globalThis.studioBoot?.frame()
+}
+function request(){if(!pending){pending=true;requestAnimationFrame(()=>{try{draw()}catch(e){globalThis.studioBoot?.fail(e.message);console.error(e)}})}}function resizePreview(){const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;const ratio=previewDpr(w,h);if(rend.getPixelRatio()!==ratio)rend.setPixelRatio(ratio);rend.setSize(w,h,false);request()}
+if(typeof ResizeObserver==='function')new ResizeObserver(resizePreview).observe(vp);
+else window.addEventListener('resize',resizePreview);
+resizePreview();
 function selectRow(id,i){[...$(id).children].forEach((b,k)=>b.classList.toggle('on',k===i))}
 function view(i){sampleView=0;if(i===4&&split)i=0;split=i===4;selectRow('views',i);yaw=[0,.72,Math.PI/2,0,1.41][i];pitch=pan=0;zoom=i===3?(group===3?2.7:1.59):1;center=i===3?(group===3?-106:-53):0;request()}
 Array.from($('views').children).forEach((b,i)=>b.onclick=()=>view(i));
@@ -841,7 +858,259 @@ function gap2D(A,B){
  }
  return {p,q,mm:inside(A[0],B)||inside(B[0],A)?0:Math.sqrt(best)}
 }
-function headBuild(K,s,stage=()=>{}){
+// Export-only interpolation. The inner shell and all draft vertices stay fixed.
+function refineFace04(v,s){
+ const m=spec(s),N=3,weight=new Float32Array(nv),selected=new Uint8Array(q.length/4);
+ // Bicubic patches require regular quad topology, even at extreme face settings.
+ const valence=new Uint8Array(nv);
+ for(const id of q)valence[id]++;
+ const boxes=[shape(s).pts,sightLoop(s)].map(loop=>{
+  const x=loop.map(p=>p[0]),t=loop.map(p=>p[1]);
+  return [Math.min(...x),Math.max(...x),Math.min(...t),Math.max(...t)];
+ });
+ const ramp=d=>{const a=Math.min(1,Math.max(0,d/8));return a*a*(3-2*a)};
+ for(let i=0;i<nv;i++){
+  const x=Math.abs(v[3*i]),t=-v[3*i+2],y=v[3*i+1];
+  let d=Math.min(80-x,t-47,129-t,-58-y);
+  if(d<=0||valence[i]!==4)continue;
+  for(const [l,r,u,b] of boxes)d=Math.min(d,Math.max(l-x,x-r,u-t,t-b)-5);
+  d=Math.min(d,Math.max(x-m.a-10,Math.abs(t-m.line(x))-m.h-8));
+  weight[i]=ramp(d);
+ }
+ const key=(a,b)=>a*nv+b,next=new Map(),active=new Set();
+ let count=0;
+ for(let i=0;i<q.length;i+=4){
+  const ids=q.subarray(i,i+4);
+  if(!ids.some(a=>weight[a]>0))continue;
+  const on=ids.every(a=>weight[a]>0);
+  if(on){selected[i/4]=1;count++}
+  for(let j=0;j<4;j++){
+   const k=key(ids[j],ids[(j+1)%4]);
+   next.set(k,ids[(j+2)%4]);if(on)active.add(k);
+  }
+ }
+ // Each 4x4 stencil is oriented in the current quad's local coordinates.
+ const stencil=([a,b,c,d])=>{
+  const after=(x,y)=>next.get(key(x,y));
+  const u=after(b,a),r=after(c,b),l=after(a,d),z=after(d,c);
+  const U=after(a,u),R=after(b,r),L=after(d,l),Z=after(c,z);
+  const ids=[after(a,L),u,U,after(b,U),L,a,b,r,l,d,c,R,after(d,Z),Z,z,after(c,R)];
+  if(ids.includes(undefined)||new Set(ids).size!==16)throw Error('局部曲面网格不规则，请关闭光顺并重新生成');
+  return ids;
+ };
+ const basis=Array.from({length:N+1},(_,i)=>{
+  const x=i/N;
+  return [-.5*x*(1-x)**2,1-2.5*x*x+1.5*x**3,.5*x+2*x*x-1.5*x**3,-.5*x*x*(1-x)];
+ });
+ const vertices=Array.from(v),faces=[],edges=new Map();
+ let maxOffset=0;
+ function point(ids,i,j,linear=false){
+  const [a,b,c,d]=[ids[5],ids[6],ids[10],ids[9]],u=i/N,t=j/N;
+  const w=linear?0:(1-t)*((1-u)*weight[a]+u*weight[b])+t*((1-u)*weight[d]+u*weight[c]);
+  const base=[],delta=[];
+  for(let k=0;k<3;k++){
+   const A=v[3*a+k],B=v[3*b+k],C=v[3*c+k],D=v[3*d+k];
+   base[k]=u>=t?(1-u)*A+(u-t)*B+t*C:(1-t)*A+u*C+(t-u)*D;
+   let smooth=0;
+   for(let n=0;n<16;n++)smooth+=basis[i][n%4]*basis[j][n>>2]*v[3*ids[n]+k];
+   delta[k]=w*(smooth-base[k]);
+  }
+  const length=Math.hypot(...delta),scale=length>.55?.55/length:1;
+  maxOffset=Math.max(maxOffset,length*scale);
+  const index=vertices.length/3;
+  for(let k=0;k<3;k++)vertices.push(base[k]+scale*delta[k]);
+  return index;
+ }
+ // Adjacent patches reuse edge vertices. Keep the perimeter on the old edges.
+ for(let i=0;i<q.length;i+=4)if(selected[i/4]){
+  const corners=q.subarray(i,i+4),ids=stencil(corners),S=N+1,grid=new Uint32Array(S*S);
+  const start=[0,N,S*S-1,S*N],step=[1,S,-1,-S];
+  for(let j=0;j<4;j++){
+   const a=corners[j],b=corners[(j+1)%4],k=key(a,b),reverse=key(b,a);
+   grid[start[j]]=a;
+   if(!edges.has(k)){
+    const row=[];
+    for(let h=1;h<N;h++){
+     const p=start[j]+step[j]*h;
+     row.push(point(ids,p%S,Math.floor(p/S),!active.has(reverse)));
+    }
+    edges.set(k,row);edges.set(reverse,row.slice().reverse());
+   }
+   edges.get(k).forEach((id,h)=>grid[start[j]+step[j]*(h+1)]=id);
+  }
+  for(let j=1;j<N;j++)for(let h=1;h<N;h++)grid[j*S+h]=point(ids,h,j);
+  for(let j=0;j<N;j++)for(let h=0;h<N;h++){
+   const p=j*S+h;
+   faces.push(grid[p],grid[p+1],grid[p+S+1],grid[p],grid[p+S+1],grid[p+S]);
+  }
+ }
+ // Retriangulate only the immediate neighbors in their original triangle planes.
+ for(let i=0;i<body.length;i+=3)if(!selected[Math.floor(i/6)]){
+  const a=body[i],b=body[i+1],c=body[i+2];
+  const ab=edges.get(key(a,b)),bc=edges.get(key(b,c)),ca=edges.get(key(c,a));
+  if(!ab&&!bc&&!ca){faces.push(a,b,c);continue}
+  const loop=[a,...(ab||[]),b,...(bc||[]),c,...(ca||[])],o=vertices.length/3;
+  for(let k=0;k<3;k++)vertices.push((v[3*a+k]+v[3*b+k]+v[3*c+k])/3);
+  loop.forEach((id,j)=>faces.push(o,id,loop[(j+1)%loop.length]));
+ }
+ return {v:vertices,f:faces,stats:{quads:count,segments:N,maxOffset}};
+}
+// Move only the nasal inner wall towards +Y. Keep X/Z, the outer mesh and
+// mouth interfaces fixed. Distances are to the deformed, pre-cut exterior.
+function noseWall05(w,outer,s){
+ const m=spec(s),goal=3.09,limit=.90;
+ const vertex=new THREE.Vector3(),hit=new THREE.Vector3(),tri=new THREE.Triangle();
+ const {v,f}=outer,patch=[];
+ // Protect the lip opening and keep any overlap with the socket base
+ // behind the seating face. The original seat is at F + 5.35 mm.
+ const lipField=m.op?field(s):null;
+ const mouthTop=m.op?m.cy-m.h-2.1-Math.max(0,m.bend)*(1+2.1/m.a)**2-1:
+   m.cy-Math.max(0,m.bend)-2;
+ const eye=shape(s).pts,eyeL=Math.min(...eye.map(a=>a[0])),eyeBottom=Math.max(...eye.map(a=>a[1]));
+ const bottom=Math.min(109,mouthTop);
+ // Index only triangles in the relevant XZ columns.
+ const bins=new Map(),cell=(x,t)=>Math.floor(x/4)*128+Math.floor(t/4);
+ for(let i=0;i<f.length;i+=3){
+  const a=f[i]*3,b=f[i+1]*3,c=f[i+2]*3;
+  if(v[a+1]>-60||Math.abs(v[a])>34||-v[a+2]<53||-v[a+2]>122)continue;
+  const l=Math.min(v[a],v[b],v[c])-4,r=Math.max(v[a],v[b],v[c])+4;
+  const top=-Math.max(v[a+2],v[b+2],v[c+2])-4,bot=-Math.min(v[a+2],v[b+2],v[c+2])+4;
+  for(let x=Math.floor(l/4);x<=Math.floor(r/4);x++)for(let t=Math.floor(top/4);t<=Math.floor(bot/4);t++){
+   const key=x*128+t;
+   if(!bins.has(key))bins.set(key,[]);
+   bins.get(key).push(i);
+  }
+ }
+ function nearest(x,y,t){
+  vertex.set(x,y,-t);
+  let best=Infinity,dy=0;
+  for(const i of bins.get(cell(x,t))||[]){
+   tri.a.fromArray(v,3*f[i]);tri.b.fromArray(v,3*f[i+1]);tri.c.fromArray(v,3*f[i+2]);
+   tri.closestPointToPoint(vertex,hit);
+   const d=hit.distanceToSquared(vertex);
+   if(d<best){best=d;dy=y-hit.y}
+  }
+  if(!Number.isFinite(best))throw Error('鼻下外壁定位失败，请关闭补厚并重新检测');
+  return {distance:Math.sqrt(best),dy};
+ }
+ // Lock the entire one-ring around the lip opening.
+ const locked=new Uint8Array(w.length/3);
+ for(let i=0;i<body.length;i+=3){
+  const a=body[i],b=body[i+1],c=body[i+2];
+  if(-Math.min(w[3*a+2],w[3*b+2],w[3*c+2])>=mouthTop)locked[a]=locked[b]=locked[c]=1;
+ }
+ const ramp=x=>{const u=Math.max(0,Math.min(1,x));return u*u*(3-2*u)};
+ for(let i=0;i<w.length;i+=3){
+  const x=w[i],y=w[i+1],t=-w[i+2];
+  if(Math.abs(x)>21||y>-75||t<64||t>109)continue;
+  const eyeMargin=Math.max(eyeL-Math.abs(x),t-eyeBottom)-4;
+  const blend=locked[i/3]?0:ramp(Math.min(eyeMargin/4,(21-Math.abs(x))/5,(t-64)/4,(bottom-t)/3));
+  const before=nearest(x,y,t);
+  let advance=0,probe=before;
+  for(let step=0;step<3&&probe.distance<goal-.0001&&probe.dy>0;step++){
+   advance=Math.min(limit,advance+(goal-probe.distance)*probe.distance/probe.dy);
+   probe=nearest(x,y+advance,t);
+  }
+  const cap=lipField&&t>=Math.max(88,mouthTop-9)?Math.max(0,Math.min(limit,lipField(x,t)+4.4-y)):limit;
+  const point={i,x,y,t,blend,cap,advance,extra:0};
+  patch.push(point);
+ }
+ // A vertex-only test misses minima between coarse inner vertices. Check
+ // every edge midpoint and centroid in the patch, plus the vertices.
+ if(!patch.length)throw Error('未找到鼻部内壁，请关闭补厚并重新生成');
+ const points=new Map(patch.map(p=>[p.i,p])),samples=patch.map(p=>[p]),seen=new Set();
+ function midpoint(a,b){
+  const key=Math.min(a.i,b.i)*w.length+Math.max(a.i,b.i);
+  if(!seen.has(key)){samples.push([a,b]);seen.add(key)}
+ }
+ for(let i=0;i<body.length;i+=3){
+  const a=points.get(body[i]*3),b=points.get(body[i+1]*3),c=points.get(body[i+2]*3);
+  if(!a||!b||!c)continue;
+  samples.push([a,b,c]);
+  midpoint(a,b);midpoint(b,c);midpoint(c,a);
+ }
+ function inspect(correct){
+  let min=Infinity,below=0;
+  for(const row of samples){
+   let x=0,y=0,t=0;
+   for(const p of row){x+=p.x;y+=w[p.i+1];t+=p.t}
+   const k=row.length,{distance,dy}=nearest(x/k,y/k,t/k);
+   min=Math.min(min,distance);
+   if(distance<3)below++;
+   if(correct&&distance<3.045&&dy>0){
+    const extra=(3.045-distance)*distance/dy;
+    for(const p of row)p.extra=Math.max(p.extra,extra);
+   }
+  }
+  return {min,below};
+ }
+ const before=inspect(false);
+ // Blend nearby offsets without reducing the required correction in the core.
+ let moved=0,maxShift=0;
+ for(const p of patch){
+  if(!p.blend)continue;
+  let sum=0,weights=0;
+  for(const q of patch){
+   const d=(p.x-q.x)**2+(p.t-q.t)**2;
+   if(d>36)continue;
+   const weight=Math.exp(-d/9);
+   sum+=weight*q.advance;weights+=weight;
+  }
+  const delta=Math.min(p.cap,p.blend*Math.max(p.advance,sum/weights));
+  w[p.i+1]=p.y+delta;
+ }
+ inspect(true);
+ for(const p of patch){
+  const delta=Math.min(p.cap,limit-1e-5,w[p.i+1]-p.y+p.blend*p.extra);
+  w[p.i+1]=p.y+delta;
+  if(w[p.i+1]>p.y){moved++;maxShift=Math.max(maxShift,w[p.i+1]-p.y)}
+ }
+ const after=inspect(false);
+ return {moved,maxShift,limit,samples:samples.length,before,after};
+}
+// A cut through a vertex can leave a microscopic sliver at an eye rim.
+// Handle only one isolated, sub-0.0001 mm triangle. Require a manifold
+// edge link, preserve the orientation of its fan, then run full audit again.
+function weldEye05(g,outline){
+ const {v,f}=g;
+ const pt=i=>new THREE.Vector3().fromArray(v,3*i);
+ const normal=(a,b,c)=>pt(b).sub(pt(a)).cross(pt(c).sub(pt(a)));
+ let pair=null;
+ for(let i=0;i<f.length;i+=3){
+  const a=f[i],b=f[i+1],c=f[i+2];
+  if(normal(a,b,c).lengthSq()>1e-16)continue;
+  if(pair)return null;
+  const p=pt(a),x=Math.abs(p.x),t=-p.z;
+  if(p.y>=-60||!outline.some(([u,h],j)=>{
+   const [u1,h1]=outline[(j+1)%outline.length],dx=u1-u,dt=h1-h;
+   const k=Math.max(0,Math.min(1,((x-u)*dx+(t-h)*dt)/(dx*dx+dt*dt)));
+   return Math.hypot(x-u-k*dx,t-h-k*dt)<.0001;
+  }))return null;
+  const edges=[[a,b],[b,c],[c,a]].map(([u,h])=>[u,h,pt(u).distanceTo(pt(h))]).sort((u,h)=>u[2]-h[2]);
+  if(edges[2][2]>.0001||edges[0][2]>.00001)return null;
+  pair=edges[0];
+ }
+ if(!pair)return null;
+ const [keep,drop,shift]=pair,L=new Set(),R=new Set(),faces=[];
+ let removed=0;
+ for(let i=0;i<f.length;i+=3){
+  const tri=[f[i],f[i+1],f[i+2]],left=tri.includes(keep),right=tri.includes(drop);
+  if(left)tri.forEach(id=>L.add(id));
+  if(right)tri.forEach(id=>R.add(id));
+  if(left&&right){removed++;continue}
+  if(right){
+   const prev=normal(...tri);
+   tri[tri.indexOf(drop)]=keep;
+   if(prev.dot(normal(...tri))<=0)return null;
+  }
+  faces.push(...tri);
+ }
+ if(removed!==2||[...L].filter(id=>R.has(id)&&id!==keep&&id!==drop).length!==2)return null;
+ const vertices=new Float32Array(v.length-3);
+ vertices.set(v.subarray(0,drop*3));vertices.set(v.subarray(drop*3+3),drop*3);
+ return {mesh:{v:vertices,f:Uint32Array.from(faces,id=>id>drop?id-1:id)},shift};
+}
+function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true){
  const M=K.Manifold,trash=[],keep=g=>{trash.push(g);return g},log=[];
  function verify(g,name){const status=g.status();if(status!=='NoError'||g.isEmpty())throw Error(name+' '+status);log.push([name,g.numTri(),g.genus(),Math.round(g.volume())]);return g}
  const mesh=(v,f)=>keep(new M(new K.Mesh({numProp:3,vertProperties:new Float32Array(v),triVerts:new Uint32Array(f)})));
@@ -850,7 +1119,16 @@ function headBuild(K,s,stage=()=>{}){
  const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(2*Math.PI*i/n));
  const circle=(x,y,a,b,n=64,angle=0)=>loop(n,t=>[x+a*Math.cos(t),y+b*Math.sin(t)+angle*Math.cos(t)]);
  function checkGap(a,b,tag){let g=both(a,b);if(g.status()!=='NoError'||!g.isEmpty()&&g.volume()>1e-4)throw Error(tag+' 有干涉 '+g.volume());}
- function output(part,name){let mm=part.getMesh(),g={v:mm.vertProperties,f:mm.triVerts};let stat=audit(g);if(mm.mergeFromVert?.length)throw Error(name+' 接缝需焊合');let pieces=part.decompose();pieces.forEach(keep);if(pieces.length!==1)throw Error(name+' 有游离块 '+pieces.length);return g}
+ let eyeWeld=null;
+ function output(part,name){
+  const mm=part.getMesh();let g={v:mm.vertProperties,f:mm.triVerts};
+  try{audit(g)}catch(error){
+   if(name!=='前脸'||!error.message.includes('退化面'))throw error;
+   const repaired=weldEye05(g,shape(s).pts);
+   if(!repaired)throw error;
+   g=repaired.mesh;audit(g);eyeWeld={shift:repaired.shift};
+  }
+  if(mm.mergeFromVert?.length)throw Error(name+' 接缝需焊合');let pieces=part.decompose();pieces.forEach(keep);if(pieces.length!==1)throw Error(name+' 有游离块 '+pieces.length);return g}
  try{
  stage('构造内腔');let v=pos.slice(0,nv*3),w=v.slice(),nrm=new Float64Array(v.length),adj=new Float64Array(v.length);
  for(let k=0;k<body.length;k+=3){let a=3*body[k],b=3*body[k+1],c=3*body[k+2],dx=v[b]-v[a],dy=v[b+1]-v[a+1],dz=v[b+2]-v[a+2],u=v[c]-v[a],t=v[c+1]-v[a+1],z=v[c+2]-v[a+2];for(let i of [a,b,c]){nrm[i]+=dy*z-dz*t;nrm[i+1]+=dz*u-dx*z;nrm[i+2]+=dx*t-dy*u}}
@@ -859,7 +1137,9 @@ function headBuild(K,s,stage=()=>{}){
  if(it===3)break;adj.fill(0);for(let i=0;i<q.length;i+=4)for(let j=0;j<4;j++){let a=q[i+j]*3,b=q[i+(j+1)%4]*3;for(let k=0;k<3;k++)adj[a+k]+=nrm[b+k]+nrm[a+k]}
  nrm.set(adj)}
  for(let i=0;i<v.length;i+=3){let blend=Math.max(0,Math.min(1,(54-Math.abs(v[i]))/14,(-v[i+2]-88)/12,(144+v[i+2])/12,(-v[i+1]-62)/11));blend*=blend*(3-2*blend);for(let j=0;j<3;j++)w[i+j]=v[i+j]-3.15*nrm[i+j]*(1-blend)+(j===1?3.38*blend:0)}
- let outer=mesh(v,body),inner=mesh(w,body);verify(outer,'外表面');verify(inner,'内表面');let neck=cut(circle(0,36,79,85,144),2,-210,-71);let shell=verify(sub(sub(outer,inner),neck),'壳体');
+ const refined=smooth?refineFace04(v,s):null;
+ const nose=reinforce?noseWall05(w,refined||{v,f:body},s):null;
+ let outer=refined?mesh(refined.v,refined.f):mesh(v,body),inner=mesh(w,body);verify(outer,'外表面');verify(inner,'内表面');let neck=cut(circle(0,36,79,85,144),2,-210,-71);let shell=verify(sub(sub(outer,inner),neck),'壳体');
  stage('前后分壳');function seam(d){let poly=[[-214,-208]];for(let z=-208;z<=208;z+=4){let t=22.42-.925*z;poly.push([(t+38.1-Math.sqrt((t-38.1)**2+102))*.5+d,z])}poly.push([-214,208]);return cut(poly,0,-180,180)}
  let front=verify(both(shell,seam(-.24)),'前脸'),back=verify(sub(shell,seam(.24)),'后壳');
  for(let k=0;k<2;k++){let start=nv+k*ne,ext=mesh(pos.slice(3*start,3*(start+ne)),ear.slice(k*ear.length/2,(k+1)*ear.length/2).map(i=>i-start));front=verify(add(front,ext),'并耳'+k)}
@@ -876,8 +1156,29 @@ function headBuild(K,s,stage=()=>{}){
  let g=front.genus();front=verify(add(front,step),'前脸一体台阶');if(front.genus()!==g)throw Error('台阶与前脸衔接异常，请调整嘴部');
  ins=verify(mesh(p.bowl.v,p.bowl.f),'口腔');checkGap(front,ins,'口腔');
  }else{
-  const half=.74,tool=solid(F),xvals=Array.from({length:97},(_,i)=>m.a*(i/48-1)),ts=Array.from({length:13},(_,i)=>half*(i/6-1));
-  tool.strip(xvals,ts,(x,t)=>[m.line(x)+t,-2,.35-1.04*(t/half)**2-.85*(x/m.a)**8],()=>0);let g=tool.finish();front=verify(sub(front,mesh(g.v,g.f)),'浅嘴线')}
+  // Preserve the original groove when possible. A nearly coincident Boolean
+  // intersection can leave a microscopic triangle on the shallow mouth line.
+  const uncut=front,half=.74,ts=Array.from({length:13},(_,i)=>half*(i/6-1));
+  function tinyGrooveFace(mm){
+   const v=mm.vertProperties,f=mm.triVerts;
+   for(let i=0;i<f.length;i+=3){
+    const a=3*f[i],b=3*f[i+1],c=3*f[i+2];
+    if(Math.abs(v[a])>m.a+1||v[a+1]>-62||Math.abs(-v[a+2]-m.line(v[a]))>half+1)continue;
+    const u=v[b]-v[a],d=v[b+1]-v[a+1],w=v[b+2]-v[a+2];
+    const x=v[c]-v[a],y=v[c+1]-v[a+1],z=v[c+2]-v[a+2];
+    if((d*z-w*y)**2+(w*x-u*z)**2+(u*y-d*x)**2<=1e-16)return true;
+   }
+   return false;
+  }
+  for(const spans of [96,100,104,108]){
+   const tool=solid(F),xvals=Array.from({length:spans+1},(_,i)=>m.a*(2*i/spans-1));
+   tool.strip(xvals,ts,(x,t)=>[m.line(x)+t,-2,.35-1.04*(t/half)**2-.85*(x/m.a)**8],()=>0);
+   const g=tool.finish(),candidate=verify(sub(uncut,mesh(g.v,g.f)),'浅嘴线 '+spans);
+   if(candidate.genus()!==uncut.genus())throw Error('浅嘴线改变了壳体孔数，请调整嘴型');
+   if(!tinyGrooveFace(candidate.getMesh())){front=candidate;break}
+  }
+  if(front===uncut)throw Error('浅嘴线多次采样仍产生极小面，请调整嘴宽或嘴角后重试');
+ }
  stage('后脑通风与侧边穿带孔');
  let vents=[];for(let row=0;row<5;row++)for(let col=-2;col<=2;col++){
  let x=col*32,z=-60+row*35;if(Math.abs(x)>50&&row===4)continue;
@@ -886,7 +1187,8 @@ function headBuild(K,s,stage=()=>{}){
  for(let z of [17,48]){let y=22.42-.925*z;let slot=(d)=>cut(circle(y+d,z,1.95,5.3,44,-4.9),0,-158,158);
  front=verify(sub(front,slot(-13)),'前穿带孔');back=verify(sub(back,slot(13)),'后穿带孔')}
  stage('三件装配检查');checkGap(front,back,'前后壳');if(ins)checkGap(ins,back,'口腔与后壳');
- return {front:output(front,'前脸'),back:output(back,'后壳'),insert:ins?p.bowl:null,log};
+ const faceMesh=output(front,'前脸');
+ return {nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
  }catch(e){stage(JSON.stringify(log));throw e}finally{for(let a of trash.reverse())if(!a.isDeleted())a.delete()}
 }
 
