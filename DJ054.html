@@ -136,8 +136,20 @@ dialog #windows { margin:10px 0 4px; }
 }
 @media (prefers-reduced-motion:reduce) { button:active { transform:none; } }
 
+#eyeModes{display:flex;gap:4px;background:#101b25;padding:3px;border-radius:12px;margin:7px 0}
+#eyeModes button{flex:1;padding:8px 2px;min-height:36px;font-size:13px;color:#b8cdd8}
+#eyeModes button.on{background:#244948;color:#a5f2dd;box-shadow:inset 0 0 0 1px #68bcac}
+#portNote{font-size:12px;line-height:1.5;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+#panel #portEdit .row{gap:4px;min-height:38px;height:clamp(38px,5dvh,52px)}
+#panel #portEdit label{width:66px;flex:0 0 66px;font-size:13px}
+#panel #portEdit .reading{flex:0 0 51px;font-size:13px}
+#panel #portEdit .step{flex:0 0 29px}
+#panel #portEdit button{min-height:34px}
+
 </style><body><main><header><svg viewBox="0 0 32 30" width="30" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 16Q15 0 30 15Q17 29 2 16Z"/><circle cx="16" cy="15" r="5.8"/><path d="M23 2v7m-3.5-3.5h7"/></svg><strong>蘑菇莎捏脸屋</strong><small>DJ 05.4+</small><div class="push"></div><button class="history" id="undo" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6 M4 11h10q7 0 7 8"/></svg><span>撤销</span></button><button class="history" id="redo" aria-label="重做" title="重做"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6 M20 11H10q-7 0-7 8"/></svg><span>重做</span></button><button id="fullBuild">整壳</button><button class="primary" id="save">存档</button></header><div class="layout"><section id="viewport"><canvas id="cv"></canvas><canvas hidden id="section51"></canvas><div class="float mode" id="faceMode"><button id="mark">实色</button><button id="show">隐藏眼型</button></div><div class="float comp"><button id="compare">按住对比</button></div><div id="mountHint" hidden></div><div id="note">载入蘑菇莎捏脸屋母模…</div><div class="float views" id="views"><button>正面</button><button>斜侧</button><button>侧面</button><button>近看</button><button>拆件</button></div></section>
-<section id="panel"><nav id="tabs"><button>眼型</button><button>八点</button><button>捏脸</button><button>嘴型</button><button>口腔</button></nav>
+<section id="panel"><nav id="tabs"><button>眼型</button><button>捏脸</button><button>嘴型</button><button>口腔</button></nav>
+<div id="eyeModes" role="group" aria-label="眼型、眼眶与视窗工具" hidden><button>眼型</button><button>眼眶八点</button><button>视窗</button></div>
+<section id="eyePort" hidden><div id="portNote" role="status"></div><div id="portEdit"></div></section>
 <div id="presets"></div><div id="facebar" class="between" hidden><span>只调整脸颊和下巴</span><button id="sample">套用截图脸型</button></div>
 <div id="mouthPicks" hidden></div><section id="samples" hidden><div id="fitViews" role="group" aria-label="试配视图"><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg>装配</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20v-5h6V9h6V4h6v16z"/></svg>台阶</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H3v16h6 M15 4h6v16h-6 M7 12h10 M9 10l-2 2 2 2 M15 10l2 2-2 2"/></svg>分离</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-12Z M9 15q0 3 3 3"/></svg>胶面</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12Q12 2 21 12Q12 22 3 12Z M12 2v20"/></svg>牙侧剖</button></div><div id="oralSet" role="group" aria-label="口腔款式"><button>素口腔</button><button>舌面</button><button>单虎牙</button><button>双虎牙</button><button title="连续无齿缝，共用牙根">连续平牙</button></div><div id="banks53"><button>牙排</button><button>舌面</button><button>联动嘴型</button><button>配合</button></div><button id="demo53" hidden>试用双虎牙</button><p id="fitInfo" role="status" aria-live="polite"></p></section><div id="rows"></div><section id="fitFooter" hidden><button id="exportParts" class="primary">导出嘴部试件</button><p>A · 随形粘合　先干装，再沿宽边点胶</p></section>
 <div id="detail" hidden><div class="between"><span id="selected"></span><button id="slow">精调 ×⅓</button><button id="clearpoint">还原此点</button></div>
@@ -413,6 +425,7 @@ function audit(g){let {v,f}=g,N=v.length/3,vol=0,areaMin=Infinity;
 function binary(g){let {v,f}=g,ab=new ArrayBuffer(84+50*f.length/3),d=new DataView(ab);new Uint8Array(ab).set(new TextEncoder().encode('DJ05.4 | A mount | test model | mm'));d.setUint32(80,f.length/3,true);let k=84;function put(x){d.setFloat32(k,x,true);k+=4}
  for(let i=0;i<f.length;i+=3){let a=f[i]*3,b=f[i+1]*3,c=f[i+2]*3,u=v[b]-v[a],h=v[b+1]-v[a+1],w=v[b+2]-v[a+2],r=v[c]-v[a],s=v[c+1]-v[a+1],t=v[c+2]-v[a+2],x=h*t-w*s,y=w*r-u*t,z=u*s-h*r,n=Math.hypot(x,y,z);put(x/n);put(y/n);put(z/n);for(let j of [a,b,c]){put(v[j]);put(v[j+1]);put(v[j+2])} k+=2}return new Uint8Array(ab)}
 
+let eyeMode=0;
 let state=empty(),group=0,compare=false,filled=true,split=false,yaw=0,pitch=0,zoom=1,center=0,pan=0,pending=false,lastMesh='',lastInk='',frameId=0;
 const ink=document.createElement('canvas');ink.width=ink.height=1024;const brush=ink.getContext('2d'),mapEye=new T.CanvasTexture(ink);mapEye.flipY=false;mapEye.generateMipmaps=false;mapEye.minFilter=T.LinearFilter;
 // Sample in object coordinates after deformation. A depth gate excludes the back of the head.
@@ -422,15 +435,17 @@ for(let ob of [head,face])ob.material.onBeforeCompile=sh=>{
  vec4 dye=texture2D(eyeField,vec2(abs(djXYZ.x),-djXYZ.z)/110.);
  outgoingLight=mix(outgoingLight, dye.rgb*(.76+.24*clamp(outgoingLight.r,0.,1.)),dye.a);
  }\n#include <opaque_fragment>`)};
-function paint(s){let sig=JSON.stringify([s.index,s.styles[s.index],s.show,s.face,filled]);if(sig===lastInk)return;lastInk=sig;let {pts,box}=shape(s);
+function paint(s){let sig=JSON.stringify([s.index,s.styles[s.index],s.show,s.face,filled,group<2?eyeMode:-1,group<2?s.port:null]);if(sig===lastInk)return;lastInk=sig;let {pts,box}=shape(s);
  brush.setTransform(1024/110,0,0,1024/110,0,0);brush.clearRect(0,0,110,110);
  if(s.show){brush.beginPath();pts.forEach(([x,y],i)=>i?brush.lineTo(x,y):brush.moveTo(x,y));brush.closePath();brush.lineJoin='round';
  if(filled){let g=brush.createLinearGradient(0,box.y,0,box.y+box.h);g.addColorStop(0,'#030406');g.addColorStop(1,'#0e191e');brush.fillStyle=g;brush.fill()}
  brush.lineWidth=filled?.52:1.04;brush.strokeStyle=filled?'#080b10':'#0b3532';brush.stroke();if(!filled){brush.lineWidth=.42;brush.strokeStyle='#53d6bd';brush.stroke()}}
+ if(group<2&&eyeMode!==0&&s.show){const loop=sightLoop(s),warn=gap2D(pts,loop).mm<3;
+  brush.beginPath();loop.forEach(([x,y],i)=>i?brush.lineTo(x,y):brush.moveTo(x,y));brush.closePath();brush.fillStyle=warn?'#ff9061':'#66dfc4';brush.fill();brush.lineWidth=.32;brush.strokeStyle='#112e32';brush.stroke()}
  mapEye.needsUpdate=true}
 function updateMesh(s){let sig=s.face.join(',')+'/'+split;if(sig===lastMesh)return;lastMesh=sig;pos.set(base);for(let j=0;j<4;j++){if(!s.face[j])continue;let k=j*L,m=s.face[j]*.00001;for(let i=0;i<L;i++)pos[i]+=keys[k+i]*m}attr.needsUpdate=true;
  for(let ob of [ears,...(split?[face,rear]:[head])])ob.geometry.computeVertexNormals()}
-function draw(){pending=false;const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;let s=state;if(compare){s=empty();s.index=state.index;s.show=state.show;if(group!==2)s.face=state.face.slice();if(group>=2)s.styles=state.styles;if(group<=2){s.mouth=state.mouth.slice();s.oral=state.oral;s.dent=state.dent.slice();s.toothGauge=state.toothGauge}else if(group===4){s.mouth=state.mouth.slice();s.oral=state.oral}}
+function draw(){pending=false;const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;let s=state;if(compare){s=empty();if(group===0&&eyeMode===2)s.styles=state.styles;else s.port=state.port;s.index=state.index;s.show=state.show;if(group!==2)s.face=state.face.slice();if(group>=2)s.styles=state.styles;if(group<=2){s.mouth=state.mouth.slice();s.oral=state.oral;s.dent=state.dent.slice();s.toothGauge=state.toothGauge}else if(group===4){s.mouth=state.mouth.slice();s.oral=state.oral}}
  updateMesh(s);paint(s);let gap=split?39:0;face.visible=rear.visible=split;head.visible=!split;ears.position.y=face.position.y=-gap/2;rear.position.y=gap/2;
  const ratio=w/h,scale=Math.max(337/Math.max(.45,1-88/h),(321+gap)/ratio)/zoom;cam.left=-scale*ratio/2;cam.right=-cam.left;cam.top=scale/2;cam.bottom=-cam.top;cam.updateProjectionMatrix();cam.up.set(0,0,1);
  cam.position.set(pan+900*Math.sin(yaw)*Math.cos(pitch),21-900*Math.cos(yaw)*Math.cos(pitch),center+900*Math.sin(pitch));cam.lookAt(pan,21,center);syncOral(s,gap);rend.render(scene,cam);frameId++}
@@ -503,7 +518,12 @@ $('undo').onclick=()=>gotoHistory(-1);$('redo').onclick=()=>gotoHistory(1);
 function refresh(){let o=shape(state),b=o.box;
  $('undo').disabled=!cursor;$('redo').disabled=cursor===historyList.length-1;
  $('mark').textContent=filled?'切换轮廓':'切换实色';$('show').textContent=state.show?'隐藏眼型':'显示眼型';
- selectRow('presets',state.index);selectRow('tabs',group);
+ selectRow('presets',state.index);selectRow('tabs',group<2?0:group-1);
+ const eyes=group<2,ports=eyes&&eyeMode===2;
+ $('eyeModes').hidden=!eyes;$('eyePort').hidden=!ports;
+ if(eyes){selectRow('eyeModes',eyeMode);$('presets').hidden=eyeMode!==0;$('rows').hidden=eyeMode!==0;
+ if(ports){syncPorts();$('reset').textContent='还原视窗';$('measure').textContent=presets[state.index].name+' · 左右对称 · mm';request();return}}
+
  if(group>=3)return mRefresh();if(group===1)diagram(o);else [...$('rows').children].forEach((r,j)=>{let el=r.querySelector('input'),v=slideValues()[j];el.value=v;el.style.setProperty('--l',Math.min(50,50+v/2)+'%');el.style.setProperty('--r',Math.max(50,50+v/2)+'%');r.lastChild.textContent=(v>0?'+':'')+v});
  $('measure').textContent=group===2?'蘑菇莎捏脸屋 · 封孔母模':presets[state.index].name+'  '+b.w.toFixed(1)+' × '+b.h.toFixed(1)+' mm'+(o.limited?' · 已限位':'');
  $('reset').textContent=['还原此眼型','还原八点','脸型归零'][group];request()}
@@ -512,7 +532,7 @@ function tab(i){group=i;$('rows').hidden=i===1;$('detail').hidden=i!==1;$('prese
  let [minus,plus,zero]=r.querySelectorAll('button'),el=r.querySelector('input');let input=v=>{slideValues()[j]=clamp(v,-100,100);if(group===0)state.show=true;refresh()};el.oninput=()=>input(+el.value);el.onchange=commit;el.onpointercancel=commit;
  minus.onclick=()=>{input(slideValues()[j]-1);commit()};plus.onclick=()=>{input(slideValues()[j]+1);commit()};zero.onclick=()=>{input(0);commit()};$('rows').append(r)});
  $('panel').scrollTop=0;refresh()}
-[...$('tabs').children].forEach((b,i)=>b.onclick=()=>tab(i));
+[...$('eyeModes').children].forEach((b,i)=>b.onclick=()=>{eyeMode=i;setTab(i===1?1:0);if(i===2)view(3)});
 presets.forEach((r,i)=>{let b=document.createElement('button');b.innerHTML=`<svg viewBox="-30 -21 60 42"><path d="${pathData(r.p)}"/></svg>${r.name}`;b.onclick=()=>{state.index=i;state.show=true;fit=null;commit()};$('presets').append(b)});
 $('mark').onclick=()=>{filled=!filled;state.show=true;commit()};$('show').onclick=()=>{state.show=!state.show;commit()};
 $('sample').onclick=()=>{state.face=screenshot.slice();commit();flash('已套用 +16、+32、−46、−92')};
@@ -537,7 +557,7 @@ window.addEventListener('blur',()=>{fingers.clear();if(drag){drag=null;commit()}
 function objData(){compare=false;updateMesh(state);let out=['# DJ03 | mm Z-up | appearance study only'];for(let i=0;i<n*3;i+=3)out.push(`v ${pos[i].toFixed(5)} ${pos[i+1].toFixed(5)} ${pos[i+2].toFixed(5)}`);out.push('o DJ05_Head');for(let i=0;i<q.length;i+=4)out.push(`f ${q[i]+1} ${q[i+1]+1} ${q[i+2]+1} ${q[i+3]+1}`);for(let i=0;i<ear.length;i+=3){if(i===0||i===t.length)out.push('o '+(i?'Ear_minusX':'Ear_plusX'));out.push(`f ${ear[i]+1} ${ear[i+1]+1} ${ear[i+2]+1}`)}return out.join('\n')+'\n'}$('obj').onclick=()=>download('DJ05.obj',objData());
 const mFields=[['嘴宽',-100,100],['张嘴',0,100],['嘴角上扬',-100,100],['上下位置',-100,100],['圆润度',-100,100],['口腔深度',11,20],['边缘侧隙',15,55]];
 function setSample(k){sampleView=k;mountInfo();split=false;zoom=k===1?1.19:1;pan=0;center=0;pitch=[0,.03,.12,.25,.15,0][k];yaw=[0,-.10,Math.PI-.33,1.19,-.25,0][k];selectRow('views',-1);selectRow('fitViews',k-1);request()}
-function setTab(i){group=i;fit=null;$('panel').scrollTop=0;$('detail').hidden=i!==1;$('presets').hidden=i!==0;$('facebar').hidden=i!==2;$('mouthPicks').hidden=i!==3;$('samples').hidden=i!==4;$('fitFooter').hidden=i!==4;$('views').hidden=i===4;$('faceMode').hidden=i===4;$('rows').hidden=i===1;
+function setTab(i){if(i===1)eyeMode=1;else if(i===0&&eyeMode===1)eyeMode=0;group=i;fit=null;$('panel').scrollTop=0;$('detail').hidden=i!==1;$('presets').hidden=i!==0;$('facebar').hidden=i!==2;$('mouthPicks').hidden=i!==3;$('samples').hidden=i!==4;$('fitFooter').hidden=i!==4;$('views').hidden=i===4;$('faceMode').hidden=i===4;$('rows').hidden=i===1;
  if(i<3){if(sampleView)view(0);tab(i);return}if(i===3&&sampleView)view(3);
  $('rows').hidden=false;rows53();if(i===4)setSample(1);refresh()}
 
@@ -548,8 +568,8 @@ function mRefresh(){selectRow('oralSet',state.oral);for(let b of $('oralSet').ch
  $('reset').textContent=group===3?'还原嘴型':['还原牙排','还原舌深','笑口示例','还原配合'][bank53];if(group===4){if(!open&&sampleView>2)setSample(1);[...$('fitViews').children].forEach((b,i)=>b.disabled=!open&&i>1);
 $('exportParts').textContent=open?'导出嘴部试件 · 2 件 STL':'导出浅嘴线 · 1 件 STL'}
  request()}
-function wireMouth(){[...$('oralSet').children].forEach((b,i)=>b.onclick=()=>{state.oral=i;if(i===4){bank53=0;rows53()}commit();if(sampleView===2)setSample(1);if(i===1&&bank53===0)change53(1);if(i>1&&i<4&&bank53===1)change53(0)});[...$('tabs').children].forEach((b,i)=>b.onclick=()=>setTab(i));mouthPresets.forEach((r,i)=>{let b=document.createElement('button');let m=spec({mouth:[...r.slice(1),12,30],face:[0,0,0,0]});b.innerHTML=`<svg viewBox="-24 104 48 24"><path d="${pathData(lipXY(m))}" fill="${m.op?'currentColor':'none'}" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>${r[0]}`;b.onclick=()=>{state.mouth.splice(0,5,...r.slice(1));commit()};$('mouthPicks').append(b)});
- [...$('fitViews').children].forEach((b,i)=>b.onclick=()=>setSample(i+1));let resetOld=$('reset').onclick;$('reset').onclick=()=>{if(group<3)return resetOld();if(group===3)state.mouth.splice(0,5,...mouthDefault().slice(0,5));else reset53();commit()};$('exportParts').onclick=emitMouth;
+function wireMouth(){[...$('oralSet').children].forEach((b,i)=>b.onclick=()=>{state.oral=i;if(i===4){bank53=0;rows53()}commit();if(sampleView===2)setSample(1);if(i===1&&bank53===0)change53(1);if(i>1&&i<4&&bank53===1)change53(0)});[...$('tabs').children].forEach((b,i)=>b.onclick=()=>setTab(i===0?0:i+1));mouthPresets.forEach((r,i)=>{let b=document.createElement('button');let m=spec({mouth:[...r.slice(1),12,30],face:[0,0,0,0]});b.innerHTML=`<svg viewBox="-24 104 48 24"><path d="${pathData(lipXY(m))}" fill="${m.op?'currentColor':'none'}" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>${r[0]}`;b.onclick=()=>{state.mouth.splice(0,5,...r.slice(1));commit()};$('mouthPicks').append(b)});
+ [...$('fitViews').children].forEach((b,i)=>b.onclick=()=>setSample(i+1));let resetOld=$('reset').onclick;$('reset').onclick=()=>{if(group===0&&eyeMode===2){state.port=empty().port;commit();return}if(group<3)return resetOld();if(group===3)state.mouth.splice(0,5,...mouthDefault().slice(0,5));else reset53();commit()};$('exportParts').onclick=emitMouth;
  setTab(3);$('note').hidden=true;view(0)}
 function exportMouth(K){updateMesh(state);let p=fusedArch(K,state,makeParts(state));if(p.unsafe)throw Error('试片超出下巴，请缩窄嘴型或上移。');let stats={plate:audit(p.plate)};if(p.bowl)stats.bowl=audit(p.bowl);
  const data=exportState(),info=fflate.strToU8;let files={'01-lip.stl':binary(p.plate),'DJ054.json':info(J(data))};if(p.bowl)files['02-insert.stl']=binary(p.bowl);
@@ -1094,6 +1114,20 @@ function headBuild(K,s,stage=()=>{}){
 
 let kernel4=null,zip4=null,working4=false;
 const portSpecs=[['中心间距',48,94],['向下位置',10,39],['单窗宽度',14,39],['开口高度',3,12],['外端抬高',-10,12]];
+function syncPorts(){
+ const mm=gap2D(shape(state).pts,sightLoop(state)).mm,el=$('portNote');
+ el.style.color=mm<3||!state.show?'#ffad86':'#95e3d3';
+ el.textContent=!state.show?'请点「显示眼型」查看视窗':(mm<3?'橙色视窗 · '+(mm===0?'与眼眶重叠':'不足 3 mm')+'，请调整':'薄荷色为视窗投影')+' · 净距 '+(Math.floor(mm*100)/100).toFixed(2)+' mm';
+ for(const [i,row] of [...$('portEdit').children].entries()){
+  let v=state.port[i],a=row.children[2];a.value=v;a.style.setProperty('--l','0%');a.style.setProperty('--r',100*(v-a.min)/(a.max-a.min)+'%');row.lastChild.textContent=v.toFixed(2)
+ }
+}
+portSpecs.forEach(([name,lo,hi],i)=>{
+ const row=document.createElement('div');row.className='row';row.innerHTML=`<label for="sight${i}">${name}</label><button class="step" aria-label="减小${name}">−</button><input id="sight${i}" type="range" min="${lo}" max="${hi}" step="0.01"><button class="step" aria-label="增大${name}">＋</button><button class="reading" title="恢复此项" aria-label="恢复${name}"></button>`;
+ const [,minus,input,plus,reset]=row.children;
+ function edit(v,save){state.port[i]=clamp(Math.round(v*100)/100,lo,hi);if(save)commit();else refresh()}
+ input.oninput=()=>edit(+input.value,false);input.onchange=input.onpointercancel=commit;minus.onclick=()=>edit(state.port[i]-.1,true);plus.onclick=()=>edit(state.port[i]+.1,true);reset.onclick=()=>edit(empty().port[i],true);$('portEdit').append(row)
+});
 function clear4(){zip4=null;$('get4').hidden=true;$('msg4').textContent='视窗单位 mm · 生成后请检查切片和局部厚度'}
 function see4(){
  const win=sightLoop(state),eye=shape(state).pts,{p,q,mm}=gap2D(eye,win);
@@ -1115,6 +1149,8 @@ async function build04(){if(working4)return;working4=true;clear4();const msg=$('
 $('run4').onclick=build04;$('get4').onclick=()=>{if(zip4)download('DJ054-fit.zip',zip4)};
 
 
+
+if(new URLSearchParams(location.search||'').has('eyes')){eyeMode=2;setTab(0);view(3)}
 </script><script id="studio-ui-script">/* UI helpers only: no model state, algorithms, or oral-control indices. */
 (() => {
   const panel = document.getElementById('panel');
@@ -1142,7 +1178,7 @@ $('run4').onclick=build04;$('get4').onclick=()=>{if(zip4)download('DJ054-fit.zip
   tabs.addEventListener('click', event => {
     if (event.target.closest('button') && panel.dataset.previewExpanded === 'true') setPreview(false);
   }, true);
-  const selections = ['tabs','presets','views','mouthPicks','fitViews','oralSet','banks53'];
+  const selections = ['tabs','eyeModes','presets','views','mouthPicks','fitViews','oralSet','banks53'];
   const groups = selections.map(id => document.getElementById(id)).filter(Boolean);
   const sync = group => {
     for (const button of group.querySelectorAll('button')) {

@@ -104,3 +104,13 @@ dialog #windows { margin:10px 0 4px; }
   #presets button { font-size:11px; }
 }
 @media (prefers-reduced-motion:reduce) { button:active { transform:none; } }
+
+#eyeModes{display:flex;gap:4px;background:#101b25;padding:3px;border-radius:12px;margin:7px 0}
+#eyeModes button{flex:1;padding:8px 2px;min-height:36px;font-size:13px;color:#b8cdd8}
+#eyeModes button.on{background:#244948;color:#a5f2dd;box-shadow:inset 0 0 0 1px #68bcac}
+#portNote{font-size:12px;line-height:1.5;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+#panel #portEdit .row{gap:4px;min-height:38px;height:clamp(38px,5dvh,52px)}
+#panel #portEdit label{width:66px;flex:0 0 66px;font-size:13px}
+#panel #portEdit .reading{flex:0 0 51px;font-size:13px}
+#panel #portEdit .step{flex:0 0 29px}
+#panel #portEdit button{min-height:34px}

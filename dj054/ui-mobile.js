@@ -25,7 +25,7 @@
   tabs.addEventListener('click', event => {
     if (event.target.closest('button') && panel.dataset.previewExpanded === 'true') setPreview(false);
   }, true);
-  const selections = ['tabs','presets','views','mouthPicks','fitViews','oralSet','banks53'];
+  const selections = ['tabs','eyeModes','presets','views','mouthPicks','fitViews','oralSet','banks53'];
   const groups = selections.map(id => document.getElementById(id)).filter(Boolean);
   const sync = group => {
     for (const button of group.querySelectorAll('button')) {
