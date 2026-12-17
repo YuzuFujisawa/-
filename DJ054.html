@@ -27,6 +27,115 @@ header .history svg{color:inherit}
 @media(max-width:355px){header>svg{display:none}header .history svg{display:block}header .history{width:34px}header button{padding-inline:5px}#samples #oralSet button{font-size:12px;gap:2px}}
 @media(max-height:740px){#samples #fitViews button{flex-direction:row;min-height:36px;gap:2px}#samples #fitViews svg{width:14px}#samples #oralSet{margin:5px 0}#samples #oralSet button{min-height:35px}#samples #banks53 button{min-height:32px}}
 @media(max-width:355px) and (max-height:740px){#samples #fitViews svg{display:none}}
+</style>
+<style id="studio-ui-style">
+/* Presentation only. Existing model, preset and tool indices are unchanged. */
+:root {
+  --studio-bg: #101820;
+  --studio-panel: #18242f;
+  --studio-surface: #223341;
+  --studio-stroke: #344654;
+  --studio-text: #e8f2f4;
+  --studio-dim: #acbec8;
+  --studio-accent: #a2e9d8;
+}
+html { color-scheme: dark; }
+body { background: var(--studio-bg); color: var(--studio-text); --a: var(--studio-accent); --mut: var(--studio-dim); }
+header { background:#151f29; border-color:#30404d; }
+header strong { letter-spacing:0; color:#e8f5f3; }
+header button { border:1px solid transparent; min-height:40px; }
+header button:not(.primary):not(:disabled) { background:#202e3b; border-color:#30414d; }
+header button#fullBuild { color:var(--a); }
+header button.primary { border-color:#b0efde; }
+header .history { border-radius:10px; }
+#viewport { background:radial-gradient(ellipse at 50% 40%, #405363 0%, #2c3c4b 46%, #202c37 83%, #1a2631); }
+#viewport:before { opacity:.055; }
+#viewport .float { background:#14212ce8; border:1px solid #405363; box-shadow:0 4px 12px #07101838; }
+#viewport .float button { min-height:38px; color:#d8e6e9; }
+#viewport .views { max-width:calc(100% - 16px); width:max-content; }
+#viewport .views button { min-width:0; padding:8px 11px; flex:1; font-weight:500; }
+#viewport .views button.on { background:#a2e9d8; color:#112c2e; font-weight:700; }
+#viewport .mode, #viewport .comp { top:10px; }
+#viewport .comp { right:8px; }
+#viewport .mode { left:8px; }
+#panel { background:var(--studio-panel); border-color:#3c4e5d; padding:8px 14px max(8px,env(safe-area-inset-bottom)); overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#516774 transparent; }
+#panel .panel-switch { position:sticky; top:-8px; z-index:5; display:flex; align-items:center; gap:6px; padding:7px 0 8px; margin:-7px 0 0; background:var(--studio-panel); }
+#panel .panel-switch nav { flex:1; min-width:0; position:static; height:auto; padding:3px; background:#101b25; border:1px solid #2d404f; border-radius:12px; gap:3px; box-shadow:none; }
+#panel nav button { min-width:0; min-height:39px; padding:9px 2px; font-size:13px; border-radius:8px; }
+#panel nav button.on { background:var(--studio-accent); color:#123433; }
+#previewToggle { flex:0 0 42px; width:42px;height:44px;padding:0; display:grid;place-content:center; gap:3px; justify-items:center; background:#263846; border:1px solid #405463; border-radius:11px;color:var(--studio-accent); font-size:10px; font-weight:650; line-height:1; }
+#previewToggle:before { content:''; width:12px;height:10px; border:1.5px solid currentColor;border-radius:2px; box-shadow:0 0 0 2px #263846; }
+#previewToggle[aria-expanded=false]:before { height:6px; border-top:0; border-left:0; border-right:0; border-radius:0;box-shadow:none; }
+#panel .row { min-height:46px; height:auto; padding-block:3px; gap:5px; border-bottom:1px solid #34465480; }
+#panel .row:last-child { border-bottom:0; }
+#panel .row label { flex:0 0 66px; width:66px; font-size:13px; overflow-wrap:anywhere; white-space:normal; line-height:1.25; color:#e0edf0; }
+#panel .row .step { flex:0 0 34px; width:34px; min-height:40px; padding:0; background:#263947; border:1px solid #384d5d;color:#dce7ea; font-size:19px; font-weight:500; }
+#panel .row button:last-child:not(.step) { flex:0 0 46px; width:46px; min-height:40px; padding:2px; background:#203642;border:1px solid #395461; font-size:13px; font-weight:650; color:var(--studio-accent); }
+#panel input[type=range],#whole input[type=range] { min-width:36px; height:44px; border-radius:8px; background-size:100% 4px; }
+input[type=range]::-webkit-slider-thumb { width:23px;height:23px;border-width:2px; background:#a2e9d8; border-color:#d4f9ef; box-shadow:0 1px 5px #07101880; }
+input[type=range]::-moz-range-thumb { width:21px;height:21px; background:#a2e9d8; border:2px solid #d4f9ef; }
+#presets { gap:6px; margin:5px 0 5px; }
+#presets button { min-width:0; min-height:54px; height:auto; padding:5px 2px; font-size:12px; border-color:#354957; border-radius:10px; background:#20333f; }
+#presets button.on { border-color:var(--studio-accent); box-shadow:inset 0 0 0 1px #76b6a8; }
+#presets svg { width: min(100%,46px); height:23px; }
+#panel .line { min-height:48px; border-top:1px solid #364858; }
+#panel .line #measure { color:#c1d4da; min-width:0; line-height:1.3; }
+#panel .line #reset { min-height:40px; background:#253945; border:1px solid #3b535e; border-radius:9px; color:var(--studio-accent); }
+#panel .between button,#arrows button { min-height:40px; }
+#panel #pad { border-color:#405765; }
+#panel #mouthPicks button { min-height:48px; border-color:#344858; }
+#panel #mouthPicks button.on { border-color:var(--a); }
+#fitFooter button { min-height:46px; border:1px solid #c4f3e6; }
+#panel button:focus-visible,header button:focus-visible,#viewport button:focus-visible,dialog button:focus-visible, input:focus-visible { outline:2px solid #f1c987; outline-offset:2px; }
+button:disabled { cursor:not-allowed; }
+dialog { padding:18px; border-radius:18px; border-color:#536876; background:#182631; max-width:calc(100vw - 20px); }
+dialog h3 { font-size:18px; margin:4px 0 14px; line-height:1.4; }
+dialog button { min-height:44px; border-radius:10px; padding:8px 12px; border:1px solid #415563; }
+dialog button.primary { border-color:#b4ebdb; }
+dialog #overview { border:1px solid #3f5b62; border-radius:10px; padding:10px; background:#1b353a; line-height:1.45; font-weight:600; }
+dialog #windows { margin:10px 0 4px; }
+#whole #msg4 { display:block; padding:10px; border:1px solid #3d5664; background:#12212b;border-radius:10px; min-height:42px; line-height:1.45; overflow-wrap:anywhere; }
+#whole #run4,#whole #get4 { width:100%; margin:4px 0; min-height:48px; }
+#whole #reset4 { width:100%; margin:4px 0; }
+#whole #winRanges .row { min-height:46px; }
+#modal .between input { flex:1; width:0; min-width:0; min-height:44px; }
+#modal .between button { flex:none; }
+@media (max-width:819px) and (orientation:portrait), (max-width:639px) and (orientation:landscape) {
+  #panel { max-height:48%; flex-shrink:0; }
+  #panel:has(#samples:not([hidden])) { max-height:51%; }
+  #panel[data-preview-expanded="true"] { max-height:none; overflow:hidden; }
+  #panel[data-preview-expanded="true"] > :not(.panel-switch) { display:none!important; }
+  #panel[data-preview-expanded="true"] .panel-switch { padding-bottom:0; }
+  #panel[data-preview-expanded="true"] #previewToggle { color:#132d30;background:var(--studio-accent); border-color:var(--studio-accent); }
+}
+@media (min-width:820px), (orientation:landscape) and (min-width:640px) {
+  #panel { padding:18px; width:clamp(335px,34vw,480px); max-height:100%; }
+  #panel .panel-switch { top:-18px; padding-block:10px; margin-top:-10px; }
+  #previewToggle { display:none; }
+  #panel nav button { min-height:44px; }
+  #panel .row { min-height:52px; }
+  #panel .row label { flex-basis:78px; width:78px; }
+  #presets button { min-height:68px; }
+}
+@media (max-width:375px) {
+  header { padding-inline:6px;gap:3px; }
+  header .history { width:32px;min-height:38px; }
+  header button { padding-inline:6px; }
+  #panel { padding-inline:9px; }
+  #panel .panel-switch { gap:4px; }
+  #panel nav button { font-size:12px; padding-inline:1px; }
+  #previewToggle { width:37px; flex-basis:37px; }
+  #panel .row { gap:4px; }
+  #panel .row label { width:61px;flex-basis:61px;font-size:12px; }
+  #panel .row .step { width:31px;flex-basis:31px; }
+  #panel .row button:last-child:not(.step) { width:43px;flex-basis:43px; }
+  #viewport .views button { padding-inline:8px; }
+  #viewport .float button { font-size:11px; padding-inline:8px; }
+  #presets { gap:4px; }
+  #presets button { font-size:11px; }
+}
+@media (prefers-reduced-motion:reduce) { button:active { transform:none; } }
+
 </style><body><main><header><svg viewBox="0 0 32 30" width="30" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 16Q15 0 30 15Q17 29 2 16Z"/><circle cx="16" cy="15" r="5.8"/><path d="M23 2v7m-3.5-3.5h7"/></svg><strong>蘑菇莎捏脸屋</strong><small>DJ 05.4+</small><div class="push"></div><button class="history" id="undo" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6 M4 11h10q7 0 7 8"/></svg><span>撤销</span></button><button class="history" id="redo" aria-label="重做" title="重做"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6 M20 11H10q-7 0-7 8"/></svg><span>重做</span></button><button id="fullBuild">整壳</button><button class="primary" id="save">存档</button></header><div class="layout"><section id="viewport"><canvas id="cv"></canvas><canvas hidden id="section51"></canvas><div class="float mode" id="faceMode"><button id="mark">实色</button><button id="show">隐藏眼型</button></div><div class="float comp"><button id="compare">按住对比</button></div><div id="mountHint" hidden></div><div id="note">载入蘑菇莎捏脸屋母模…</div><div class="float views" id="views"><button>正面</button><button>斜侧</button><button>侧面</button><button>近看</button><button>拆件</button></div></section>
 <section id="panel"><nav id="tabs"><button>眼型</button><button>八点</button><button>捏脸</button><button>嘴型</button><button>口腔</button></nav>
 <div id="presets"></div><div id="facebar" class="between" hidden><span>只调整脸颊和下巴</span><button id="sample">套用截图脸型</button></div>
@@ -997,4 +1106,51 @@ async function build04(){if(working4)return;working4=true;clear4();const msg=$('
 $('run4').onclick=build04;$('get4').onclick=()=>{if(zip4)download('DJ054-fit.zip',zip4)};
 
 
+</script><script id="studio-ui-script">/* UI helpers only: no model state, algorithms, or oral-control indices. */
+(() => {
+  const panel = document.getElementById('panel');
+  const tabs = document.getElementById('tabs');
+  if (!panel || !tabs || document.getElementById('previewToggle')) return;
+  const toolbar = document.createElement('div');
+  toolbar.className = 'panel-switch';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'previewToggle';
+  toggle.setAttribute('aria-controls', 'panel');
+  panel.insertBefore(toolbar, tabs);
+  toolbar.append(tabs, toggle);
+  const setPreview = expanded => {
+    panel.dataset.previewExpanded = String(expanded);
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    toggle.setAttribute('aria-label', expanded ? '展开参数面板' : '收起参数，扩大模型预览');
+    toggle.title = expanded ? '展开参数面板' : '全屏预览';
+    toggle.textContent = expanded ? '参数' : '全览';
+    panel.scrollTop = 0;
+  };
+  setPreview(false);
+  toggle.addEventListener('click', () => setPreview(panel.dataset.previewExpanded !== 'true'));
+  // A tab always opens its editing controls; original tab handlers are untouched.
+  tabs.addEventListener('click', event => {
+    if (event.target.closest('button') && panel.dataset.previewExpanded === 'true') setPreview(false);
+  }, true);
+  const selections = ['tabs','presets','views','mouthPicks','fitViews','oralSet','banks53'];
+  const groups = selections.map(id => document.getElementById(id)).filter(Boolean);
+  const sync = group => {
+    for (const button of group.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.classList.contains('on')));
+    }
+  };
+  const observer = new MutationObserver(records => {
+    const dirty = new Set();
+    for (const record of records) {
+      const group = groups.find(el => el === record.target || el.contains(record.target));
+      if (group) dirty.add(group);
+    }
+    for (const group of dirty) sync(group);
+  });
+  for (const group of groups) {
+    sync(group);
+    observer.observe(group,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  }
+})();
 </script></body></html>
