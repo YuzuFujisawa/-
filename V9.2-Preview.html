@@ -1699,20 +1699,58 @@ function weldCut91(g,outline,socketLoop=null){
   pair=[...edges[0],socket?'socket':'eye'];
  }
  if(!pair)return null;
+ return weldPair91(g,pair);
+}
+// At an eye cut a float32 contour vertex may be a few millionths of a mm
+// from a second Boolean intersection. Preserve the exact projected vertex.
+// Require the same Y, a matching through-cut side and a flat sliver on
+// the outer surface. Do not simplify ordinary short edges or other cuts.
+function weldEye92(g,outline){
+ const {v,f}=g;
+ let pair=null;
+ for(let i=0;i<f.length;i+=3)for(let j=0;j<3;j++){
+  const a=f[i+j],b=f[i+(j+1)%3],c=f[i+(j+2)%3];
+  const u=3*a,w=3*b,h=3*c;
+  if(v[u+1]!==v[w+1]||v[u+1]>=-60)continue;
+  const dx=v[w]-v[u],dz=v[w+2]-v[u+2];
+  if(dx*dx+dz*dz>3.6e-11)continue;
+  const keep=[a,b].find(k=>v[k*3]===v[h]&&v[k*3+2]===v[h+2]&&
+    v[h+1]-v[k*3+1]>2&&v[h+1]-v[k*3+1]<6&&
+    outline.some(([x,t])=>Math.fround(x)===Math.abs(v[k*3])&&Math.fround(t)===-v[k*3+2]));
+  if(keep===undefined)continue;
+  if(pair)return null;
+  pair=[keep,keep===a?b:a,Math.hypot(dx,dz),'eye'];
+ }
+ if(!pair)return null;
+ return weldPair91(g,pair,true);
+}
+function weldPair91(g,pair,sliver=false){
+ const {v,f}=g;
+ const pt=i=>new THREE.Vector3().fromArray(v,3*i);
+ const normal=(a,b,c)=>pt(b).sub(pt(a)).cross(pt(c).sub(pt(a)));
  const [keep,drop,shift,region]=pair,L=new Set(),R=new Set(),faces=[];
+ let outerSliver=false;
  let removed=0;
  for(let i=0;i<f.length;i+=3){
   const tri=[f[i],f[i+1],f[i+2]],left=tri.includes(keep),right=tri.includes(drop);
   if(left)tri.forEach(id=>L.add(id));
   if(right)tri.forEach(id=>R.add(id));
-  if(left&&right){removed++;continue}
+  if(left&&right){
+   if(sliver){
+    const n=normal(...tri);
+    if(n.lengthSq()<=1e-12&&n.y<-.99*n.length())outerSliver=true;
+   }
+   removed++;continue;
+  }
   if(right){
    const prev=normal(...tri);
    tri[tri.indexOf(drop)]=keep;
-   if(prev.dot(normal(...tri))<=0)return null;
+   const next=normal(...tri);
+   if(prev.dot(next)<=0||sliver&&prev.dot(next)<.9999*prev.length()*next.length())return null;
   }
   faces.push(...tri);
  }
+ if(sliver&&!outerSliver)return null;
  if(removed!==2||[...L].filter(id=>R.has(id)&&id!==keep&&id!==drop).length!==2)return null;
  const vertices=new Float32Array(v.length-3);
  vertices.set(v.subarray(0,drop*3));vertices.set(v.subarray(drop*3+3),drop*3);
@@ -1776,7 +1814,7 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce,i
  const circle=(x,y,a,b,n=64,angle=0)=>loop(n,t=>[x+a*Math.cos(t),y+b*Math.sin(t)+angle*Math.cos(t)]);
  function checkGap(a,b,tag){let g=both(a,b);if(g.status()!=='NoError'||!g.isEmpty()&&g.volume()>1e-4)throw Error(tag+' 有干涉 '+g.volume());}
  let eyeWeld=null,socketWeld=null;
- function output(part,name){
+ function output(part,name,eyeLoop=null){
   const mm=part.getMesh();let g={v:mm.vertProperties,f:mm.triVerts};
   try{audit(g)}catch(error){
    if(name!=='前脸'||!error.message.includes('退化面'))throw error;
@@ -1786,6 +1824,10 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce,i
    g=repaired.mesh;audit(g);
    if(repaired.region==='socket')socketWeld={shift:repaired.shift};
    else eyeWeld={shift:repaired.shift};
+  }
+  if(eyeLoop&&!eyeWeld){
+   const repaired=weldEye92(g,eyeLoop);
+   if(repaired){g=repaired.mesh;audit(g);eyeWeld={shift:repaired.shift,sliver:true}}
   }
   if(mm.mergeFromVert?.length)throw Error(name+' 接缝需焊合');let pieces=part.decompose();pieces.forEach(keep);if(pieces.length!==1)throw Error(name+' 有游离块 '+pieces.length);return g}
  try{
@@ -1848,7 +1890,7 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce,i
  for(let z of [17,48]){let y=22.42-.925*z;let slot=(d)=>cut(circle(y+d,z,1.95,5.3,44,-4.9),0,-158,158);
  front=verify(sub(front,slot(-13)),'前穿带孔');back=verify(sub(back,slot(13)),'后穿带孔')}
  stage('三件装配检查');checkGap(front,back,'前后壳');if(ins)checkGap(ins,back,'口腔与后壳');
- const faceMesh=output(front,'前脸');
+ const faceMesh=output(front,'前脸',outline);
  return {chin,insertStats:p.insertStats||null,socketWeld,qaLoops:{eye:outline,port:sightLoop(s)},viewport:{style:s.portStyle,params:s.port.slice(),flare:portFlare(s),projectedGap:portGap(s).mm},nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
  }catch(e){stage(JSON.stringify(log));throw e}finally{for(let a of trash.reverse())if(!a.isDeleted())a.delete()}
 }

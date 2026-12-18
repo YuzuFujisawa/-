@@ -65,6 +65,11 @@ model.pos.set(model.base);for(let j=0;j<4;j++)for(let a=0;a<model.L;a++)model.po
 console.log('gap',model.portGap(s).mm);
 const lower=process.env.QA_V9!=='1';
 const out=model.headBuild(K,s,console.log,true,true,lower);
+if(i===5&&process.argv[4]==='extreme'){
+ assert(out.eyeWeld?.sliver&&out.eyeWeld.shift>0&&out.eyeWeld.shift<=.000006);
+ assert.deepEqual(out.qaLoops.eye,model.shape(s).pts);
+ console.log('eye sliver weld',out.eyeWeld);
+}
 if(lower)assert(out.chin.moved>0&&out.chin.maxShift<=3.1);
 else assert.equal(out.chin,null);
 console.log('chin',JSON.stringify(out.chin));
