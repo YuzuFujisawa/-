@@ -1,4 +1,4 @@
-"""Local Chromium smoke test. Requires Python playwright and Chromium."""
+"""Playwright touch smoke test. Default Chromium, or set BROWSER=webkit."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
