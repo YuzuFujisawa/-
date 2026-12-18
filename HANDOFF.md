@@ -2,6 +2,8 @@
 
 2026-12-18（北京时间） · 检查点 06 · 独立试验版。正式 main 基线 e85afdf2e6548c4d4fb762ccba2ef8fdb695a672。未部署 Pages，未授权合并 main。
 
+轻量 UI 增量已准备：[V9.2 接力任务与 UI 验证](V9.2-HANDOFF.md)。先读此文档规划下一轮。
+
 ## 换账号后从这里继续
 
 1. 确认另一边已停止写入。先运行 `git fetch origin integration/v9-handoff` 和 `git log -1 --oneline FETCH_HEAD`，核对远端最新提交。新环境可用 `git clone --single-branch -b integration/v9-handoff https://github.com/YuzuFujisawa/Mogusha-Studio.git`。保留已有工作区的未提交内容，禁止强推。

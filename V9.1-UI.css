@@ -1,0 +1,59 @@
+/* Optional presentation layer for V9.1. No model, draft or export changes. */
+:root { --studio-control-height:44px; }
+header strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+header .push { min-width:0; }
+#panel .row .step,
+#panel #portEdit .step { min-height:var(--studio-control-height); }
+#panel #portEdit .row { min-height:49px; height:auto; padding-block:2px; }
+#panel #portEdit .reading { font-variant-numeric:tabular-nums; }
+#panel #portEdit button { min-height:var(--studio-control-height); }
+#eyeModes button { min-height:44px; }
+#panel .panel-switch { box-shadow:0 4px 8px #10182055; }
+#panel nav button { min-height:44px; }
+#panel #reset { min-height:44px; }
+#panel .row input { flex:1; min-width:24px; }
+#panel #portEdit .row input { min-width:24px; }
+#whole, #modal {
+  max-height:min(92dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));
+  overscroll-behavior:contain;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+#whole #exit4,#modal #close { min-height:44px; }
+#whole h3 { padding-right:4px; }
+#whole #printQA-fit,#whole #printQA-chin-fit {
+  margin:2px 0 12px; color:#ffd194; font-size:13px; line-height:1.5;
+}
+#whole .printQA-surface { border-top:1px solid #344654; padding:6px 0; }
+#whole #printQA-smooth,#whole #printQA-nose,#whole #printQA-chin,#whole #printQA-ack {
+  flex:0 0 22px; width:22px; height:22px; accent-color:var(--studio-accent);
+}
+#whole #printQA-ack-row { padding-block:6px; }
+#whole #printQA-list { gap:9px; }
+#whole .printQA-part { padding:12px; }
+#whole .printQA-part p { font-size:13px; line-height:1.5; }
+#whole #run4,#whole #get4 { min-height:48px; }
+#whole #reset4 { min-height:44px; }
+#whole #printQA-report { min-height:44px; }
+@media (max-width:819px) and (orientation:portrait), (max-width:639px) and (orientation:landscape) {
+  #panel .panel-switch { top:0; padding-block:5px; }
+  #panel .row label { flex-basis:clamp(56px,17vw,70px); }
+  #panel .row .step,#panel #portEdit .step { flex-basis:34px; width:34px; }
+  #panel #portEdit .row label { flex-basis:clamp(56px,17vw,70px); }
+  #panel #portEdit .reading { flex-basis:53px; }
+  #panel[data-preview-expanded="true"] .panel-switch { padding-bottom:0; }
+  #viewport .float button { min-height:44px; }
+  #viewport .mode,#viewport .comp { top:6px; }
+  #viewport .views { bottom:6px; }
+  #viewport .views button { padding-inline:8px; }
+  #whole,#modal { padding:14px; width:min(430px,calc(100vw - 16px)); }
+}
+@media (max-width:360px) {
+  header strong { margin-inline:2px; font-size:13px; }
+  header .history { width:34px; flex:0 0 34px; }
+  #viewport .float button { font-size:11px; padding-inline:7px; }
+  #panel .row .step,#panel #portEdit .step { flex-basis:31px; width:31px; }
+  #panel .row { gap:3px; }
+  #panel #portEdit .reading { flex-basis:48px; }
+  #whole .printQA-part { padding:8px; }
+}
