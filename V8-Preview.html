@@ -174,17 +174,17 @@ dialog #windows { margin:10px 0 4px; }
 #panel #portEdit .step{flex:0 0 29px}
 #panel #portEdit button{min-height:34px}
 
-</style><body><main><header><svg viewBox="0 0 32 30" width="30" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 16Q15 0 30 15Q17 29 2 16Z"/><circle cx="16" cy="15" r="5.8"/><path d="M23 2v7m-3.5-3.5h7"/></svg><strong>蘑菇莎捏脸屋</strong><small>V8 视窗试验</small><div class="push"></div><button class="history" id="undo" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6 M4 11h10q7 0 7 8"/></svg><span>撤销</span></button><button class="history" id="redo" aria-label="重做" title="重做"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6 M20 11H10q-7 0-7 8"/></svg><span>重做</span></button><button id="fullBuild">打印</button><button class="primary" id="save">存档</button></header><div class="layout"><section id="viewport"><canvas id="cv"></canvas><canvas hidden id="section51"></canvas><div class="float mode" id="faceMode"><button id="mark">实色</button><button id="show">隐藏眼型与视窗</button></div><div class="float comp"><button id="compare">按住对比</button></div><div id="mountHint" hidden></div><div id="note" hidden></div><div id="studioBoot" role="status" aria-live="polite"><p id="studioBootMessage">正在准备母模…</p><p id="studioBootHelp">如一直没有 3D 画面，请使用 Safari 或 Chrome 完整打开网页。</p><button type="button" id="studioBootRetry" hidden>重新载入</button></div><div class="float views" id="views"><button>正面</button><button>斜侧</button><button>侧面</button><button>近看</button><button>拆件</button></div></section>
+</style><body><main><header><svg viewBox="0 0 32 30" width="30" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 16Q15 0 30 15Q17 29 2 16Z"/><circle cx="16" cy="15" r="5.8"/><path d="M23 2v7m-3.5-3.5h7"/></svg><strong>蘑菇莎捏脸屋</strong><small>V8.2 视窗试验</small><div class="push"></div><button class="history" id="undo" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6 M4 11h10q7 0 7 8"/></svg><span>撤销</span></button><button class="history" id="redo" aria-label="重做" title="重做"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6 M20 11H10q-7 0-7 8"/></svg><span>重做</span></button><button id="fullBuild">打印</button><button class="primary" id="save">存档</button></header><div class="layout"><section id="viewport"><canvas id="cv"></canvas><canvas hidden id="section51"></canvas><div class="float mode" id="faceMode"><button id="mark">实色</button><button id="show">隐藏眼型与视窗</button></div><div class="float comp"><button id="compare">按住对比</button></div><div id="mountHint" hidden></div><div id="note" hidden></div><div id="studioBoot" role="status" aria-live="polite"><p id="studioBootMessage">正在准备母模…</p><p id="studioBootHelp">如一直没有 3D 画面，请使用 Safari 或 Chrome 完整打开网页。</p><button type="button" id="studioBootRetry" hidden>重新载入</button></div><div class="float views" id="views"><button>正面</button><button>斜侧</button><button>侧面</button><button>近看</button><button>拆件</button></div></section>
 <section id="panel"><nav id="tabs"><button>眼型</button><button>捏脸</button><button>嘴型</button><button>口腔</button></nav>
 <div id="eyeModes" role="group" aria-label="眼型、眼眶与视窗工具" hidden><button>眼型</button><button>眼眶八点</button><button>视窗</button></div>
-<section id="eyePort" hidden><div id="portNote" role="status"></div><div id="portEdit"></div></section>
+<section id="eyePort" hidden><div id="portNote" role="status"></div><svg id="portOutline" aria-label="单侧视窗实际投影轮廓" viewBox="0 0 30 10" style="display:block;width:100%;height:52px;background:#14252d;border-radius:8px;margin:4px 0"><path id="portOutlinePath" fill="#66dfc4"/></svg><div id="portEdit"></div></section>
 <div id="presets"></div><div id="facebar" class="between" hidden><span>只调整脸颊和下巴</span></div>
 <div id="mouthPicks" hidden></div><section id="samples" hidden><div id="fitViews" role="group" aria-label="试配视图"><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg>装配</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20v-5h6V9h6V4h6v16z"/></svg>台阶</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H3v16h6 M15 4h6v16h-6 M7 12h10 M9 10l-2 2 2 2 M15 10l2 2-2 2"/></svg>分离</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-12Z M9 15q0 3 3 3"/></svg>胶面</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12Q12 2 21 12Q12 22 3 12Z M12 2v20"/></svg>牙侧剖</button></div><div id="oralSet" role="group" aria-label="口腔款式"><button>素口腔</button><button>舌面</button><button>单虎牙</button><button>双虎牙</button><button title="连续无齿缝，共用牙根">连续平牙</button></div><div id="banks53"><button>牙排</button><button>舌面</button><button>联动嘴型</button><button>配合</button></div><button id="demo53" hidden>试用双虎牙</button><p id="fitInfo" role="status" aria-live="polite"></p></section><div id="rows"></div><section id="fitFooter" hidden><button id="exportParts" class="primary">导出嘴部试件</button><p>A · 随形粘合　先干装，再沿宽边点胶</p></section>
 <div id="detail" hidden><div class="between"><span id="selected"></span><button id="slow">精调 ×⅓</button><button id="clearpoint">还原此点</button></div>
 <svg id="pad" viewBox="0 0 360 196" aria-label="编辑画面右侧眼眶，同步另一侧"><defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#99e3d8" stroke-opacity=".1"/></pattern></defs><rect width="360" height="196" fill="url(#grid)"/><path d="M180 0V196 M0 98H360" stroke="#98dfd4" stroke-opacity=".23" stroke-dasharray="3 4"/><g id="diagram"><path id="ghost" fill="none" stroke="#96aeb9" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path id="outline" fill="#78dac425" stroke="#91e1cf" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g><text x="12" y="19">内眼角</text><text x="348" y="19" text-anchor="end">外眼角</text><g id="dots"></g></svg>
 <div id="arrows"><span>双眼同步</span><button>←</button><button>↑</button><button>↓</button><button>→</button></div></div>
 <div class="line"><span id="measure"></span><div class="push"></div><button id="reset"></button></div></section></div></main>
-<dialog id="whole"><button id="exit4" style="float:right">完成</button><h3>整壳 · STL 打印中心 V8</h3><div id="overview"></div><p>张嘴自动生成内侧粘合台阶及带宽边口腔。闭嘴不生成台阶。颈口为 158 × 170 mm 的椭圆切口，未按真人头围校准。</p><svg id="windows" viewBox="-112 0 224 96"><g id="contours4"/></svg><p id="eyeGap" role="status" style="font-size:13px;font-variant-numeric:tabular-nums"></p><div id="winRanges"></div><p id="msg4" role="status"></p><label class="printQA-surface"><input id="printQA-smooth" type="checkbox" checked>鼻部与脸颊光顺 · 仅用于打印 STL</label>
+<dialog id="whole"><button id="exit4" style="float:right">完成</button><h3>整壳 · STL 打印中心 V8.2</h3><div id="overview"></div><p>张嘴自动生成内侧粘合台阶及带宽边口腔。闭嘴不生成台阶。颈口为 158 × 170 mm 的椭圆切口，未按真人头围校准。</p><svg id="windows" viewBox="-112 0 224 96"><g id="contours4"/></svg><p id="eyeGap" role="status" style="font-size:13px;font-variant-numeric:tabular-nums"></p><div id="winRanges"></div><p id="msg4" role="status"></p><label class="printQA-surface"><input id="printQA-smooth" type="checkbox" checked>鼻部与脸颊光顺 · 仅用于打印 STL</label>
 <label class="printQA-surface"><input id="printQA-nose" type="checkbox" checked aria-describedby="printQA-fit">鼻部内壁补厚 · 仅用于打印 STL</label>
 <p id="printQA-fit">鼻部局部前后净空最多减少 0.90 mm。请核对鼻尖和内衬空间，关闭可保留原内壁。</p>
 <section id="printQA" hidden aria-live="polite">
@@ -359,7 +359,8 @@ scene.add(cam);scene.add(new T.HemisphereLight(0xfff7ef,0xd7ddeb,1.22));function
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), presets=D.eyes;
 const aids=[0,24,40,56,80,104,120,136], labels=['内眼角','上睑 · 内','上睑 · 中','上睑 · 外','外眼角','下睑 · 外','下睑 · 中','下睑 · 内'];
 const emptyPoints=()=>Array.from({length:8},()=>[0,0]),fresh=()=>({v:[0,0,0,0,0],p:emptyPoints()});
-const empty=()=>({version:'DJ05',oral:0,toothGauge:0,dent:[0,0,0,0,0,0],dentalRev:54,portStyle:'B',port:[60,23.5,27,7,11],mouth:mouthDefault(),basis5:23,face:[0,0,0,0],index:0,styles:presets.map(fresh),show:true});
+const portDefault=()=>[60,23.5,27,7,11];
+const empty=()=>({version:'DJ05',oral:0,toothGauge:0,dent:[0,0,0,0,0,0],dentalRev:54,portStyle:'B',port:portDefault(),mouth:mouthDefault(),basis5:23,face:[0,0,0,0],index:0,styles:presets.map(fresh),show:true});
 const extent=p=>{const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x=Math.min(...xs),y=Math.min(...ys);return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y}};
 // Offsets are interpolated along each lid, with zero end slopes at the shared corners.
 const basis=Array.from({length:160},(_,i)=>{
@@ -391,11 +392,11 @@ function clean(a){let ok=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(x=>Numbe
  if(!Number.isInteger(a.oral)||a.oral<0||a.oral>4)throw Error('口腔款式无效');s.oral=a.oral;
  if(a.toothGauge!==undefined){if(!ok([a.toothGauge],1))throw Error('牙排厚度超出范围');s.toothGauge=a.toothGauge}
  if(a.dent!=null){if(!ok(a.dent,6))throw Error('牙舌参数格式不对');s.dent=a.dent.slice()}
- if(a.port!==undefined){
- s.portStyle=a.portStyle===undefined?'legacy':a.portStyle;
- if(!['B','legacy'].includes(s.portStyle))throw Error('视窗样式无效');
- if(!Array.isArray(a.port)||a.port.length!==5||!a.port.every((x,i)=>Number.isFinite(x)&&x>=portRanges(s)[i][1]&&x<=portRanges(s)[i][2]))throw Error('视窗参数无效');
- s.port=a.port.slice()}}
+ // V8.2: legacy ellipse values (including skew in mm, not degrees) must
+ // never reach the B cutter. Retain other validated draft fields.
+ if(a.portStyle==='B'&&Array.isArray(a.port)&&a.port.length===5&&a.port.every(Number.isFinite)){
+  s.port=a.port.map((x,i)=>{const [,lo,hi,step]=portRanges(s)[i];return clamp(+(Math.round(x/step)*step).toFixed(2),lo,hi)})
+ }}
  if(['DJ03','DJ04','DJ05'].includes(a.version)){
  const m=a.mouth;if(!ok(m,7)||m[1]<0||m[1]>0&&m[1]<18||m[5]<11||m[5]>20||m[6]<15||m[6]>55)throw Error('嘴型超出范围');s.mouth=m.slice();if(a.version!=='DJ05')s.mouth[6]=30}
 
@@ -637,7 +638,11 @@ function syncOral(s,gap){mountInfo();$('section51').hidden=sampleView!==5||!s.mo
 }
 
 const autosave='mogusha:v8-preview:1',libraryKey=autosave+':library';const J=JSON.stringify;
-try{state=clean(JSON.parse(localStorage.getItem(autosave)))}catch{}
+let migratedPort=false;
+try{const raw=localStorage.getItem(autosave);const old=JSON.parse(raw);state=clean(old);
+ migratedPort=old.portStyle!=='B'||J(old.port)!==J(state.port);
+ if(migratedPort){try{const backup=autosave+':before-v82';if(!localStorage.getItem(backup))localStorage.setItem(backup,raw);localStorage.setItem(autosave,J(state))}catch{}}
+}catch{}
 let historyList=[J(state)],cursor=0,selected=2,fine=false,drag=null,fit=null,timer=null;
 const current=()=>state.styles[state.index],slideValues=()=>group===2?state.face:current().v;
 function flash(txt){$('note').textContent=txt;$('note').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('note').hidden=true,1750)}
@@ -709,7 +714,7 @@ const statusText=s=>$('status').textContent=s;
 function exportState(){const o=shape(state);return {...state,dentalRev:54,eyeName:presets[state.index].name,xy_mm:o.pts.map(pt=>pt.map(x=>+x.toFixed(5)))}}
 function asSVG(){let d=pathData(shape(state).pts);return `<svg xmlns="http://www.w3.org/2000/svg" width="224mm" height="108mm" viewBox="-112 0 224 108"><title>DJ02 · ${presets[state.index].name} · 正面投影，非切割模板</title><g fill="#23434a"><path d="${d}"/><path transform="scale(-1 1)" d="${d}"/></g></svg>`}
 function download(name,txt){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([txt],{type:'application/octet-stream'}));document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);statusText('已生成 '+name)}
-function loadData(data){try{const got=clean(data);state=got;fit=null;commit();$('modal').close();flash(data.version==='DJ01'?'已读取 DJ01 四项脸型':'已读取 '+presets[state.index].name+' 草稿')}catch{statusText('草稿格式或轮廓不正确，当前调整已保留。')}}
+function loadData(data){try{const got=clean(data);migratedPort=data.portStyle!=='B'||J(data.port)!==J(got.port);state=got;fit=null;commit();$('modal').close();flash(migratedPort?'旧视窗已迁移为 B 型，其他参数保留':'已读取 '+presets[state.index].name+' 草稿')}catch{statusText('草稿格式或轮廓不正确，当前调整已保留。')}}
 function library(){try{let a=JSON.parse(localStorage.getItem(libraryKey));return Array.isArray(a)?a:[]}catch{return []}}
 function store(a){try{localStorage.setItem(libraryKey,J(a));shelf();return true}catch{statusText('本地空间不可用，请导出 JSON。');return false}}
 function shelf(){let a=library();$('library').replaceChildren();a.forEach((item,i)=>{let r=document.createElement('div'),b=document.createElement('button'),del=document.createElement('button');r.className='between';b.textContent=item.name+' · '+(presets[item.data?.index]?.name||'');b.onclick=()=>loadData(item.data);del.textContent='删除';del.onclick=()=>{if(del.textContent==='确认删除'){store(a.filter((_,j)=>i!==j));return}del.textContent='确认删除';setTimeout(()=>del.textContent='删除',2400)};r.append(b,del);$('library').append(r)})}
@@ -1172,12 +1177,10 @@ const solidBytes=()=>document.getElementById("studio-wasm").textContent;
 // broad upper arc peaks toward the nose. Straight bottom with tangent corners.
 // The approved 77% arc uses the fixed control points below.
 function portRanges(s){
- return s.portStyle==='legacy'?[['中心间距',48,94,.01],['向下位置',10,39,.01],['单窗宽度',14,39,.01],['开口高度',3,12,.01],['外端抬高',-10,12,.01]]:
- [['中心间距',50,80,1],['向下位置',10,39,.1],['单窗长度',14,39,.1],['开口高度',3,12,.1],['倾斜角度',-20,35,1]];
+ return [['中心间距',50,80,1],['向下位置',10,39,.1],['单窗长度',14,39,.1],['开口高度',3,12,.1],['倾斜角度',-20,35,1]];
 }
 function sightLoop(s){
  const [d,z,w,h,r]=s.port;
- if(s.portStyle==='legacy')return Array.from({length:72},(_,i)=>{const a=i*Math.PI/36;return [d/2+w*Math.cos(a)/2,z-h*Math.sin(a)/2-r*Math.cos(a)/2]});
  const pts=[[-.42,.5],[.42,.5]];
  const cubic=(b,c,e,N)=>{
   const a=pts[pts.length-1];
@@ -1202,7 +1205,7 @@ function portOffset(loop,delta){
   return [p[0]+k*(u[0]+v[0]),p[1]+k*(u[1]+v[1])];
  });
 }
-const portFlare=s=>s.portStyle==='legacy'?0:.65;
+const portFlare=s=>.65;
 function portGap(s){return gap2D(shape(s).pts,portOffset(sightLoop(s),portFlare(s)))}
 // Query the negative-Y surface at every contour vertex, using the same
 // deformed mesh as the solid. No assumed planar brow or nominal inner depth.
@@ -1559,12 +1562,9 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true){
  stage('切出眼眶和视窗');if(!s.show)throw Error('请先显示眼型');let outline=shape(s).pts;
  for(let side of [-1,1]){
  let old=front.genus();front=verify(sub(front,cut(outline.map(([x,y])=>[side*x,-y]),1,-170,-22)),'眼眶');if(front.genus()!==old+1)throw Error('眼眶未形成独立孔');
- const loop4=sightLoop(s),win=loop4.map(([x,t])=>[side*x,-t]);
  if(portGap(s).mm<3)throw Error('视窗含内侧扩口与眼眶投影净距不足 3 mm，请调整位置或高度');
- let tool;if(s.portStyle==='legacy')tool=cut(win,1,-165,-40);else{
-  const g=portTool(s,side,refined||{v,f:body},w);audit(g);tool=verify(mesh(g.v,g.f),'圆滑扩口刀具');
-  log.push(['视窗投影深度',g.depthMin,g.depthMax]);
- }
+ const g=portTool(s,side,refined||{v,f:body},w);audit(g);const tool=verify(mesh(g.v,g.f),'圆滑扩口刀具');
+ log.push(['视窗投影深度',g.depthMin,g.depthMax]);
  front=verify(sub(front,tool),'视窗');if(front.genus()!==old+2)throw Error('视窗与眼眶重合')}
  stage('合并口部结构');let p=fusedArch(K,s,makeParts(s)),m=p.m,F=field(s),ins=null;
  if(p.unsafe)throw Error('嘴周超出可用区域');
@@ -1614,7 +1614,12 @@ const portSpecs=portRanges(empty());
 function syncPorts(){
  const mm=portGap(state).mm,el=$('portNote');
  el.style.color=mm<3||!state.show?'#ffad86':'#95e3d3';
- el.textContent=(state.portStyle==='legacy'?'旧草稿椭圆 · 还原视窗可切换 B 型 · ':'B 型 · 77% 弧顶 · 平底 · 圆滑扩口 · ')+(!state.show?'请点「显示眼型与视窗」查看视窗':(mm<3?'橙色视窗 · '+(mm===0?'与眼眶重叠':'不足 3 mm')+'，请调整':'薄荷色为视窗投影（非实际切孔）')+' · 含扩口投影净距 '+(Math.floor(mm*100)/100).toFixed(2)+' mm');
+ el.textContent=(migratedPort?'已迁移旧视窗 · ':'')+'B 型 · 弧顶 77% · 平底 100% · 圆滑扩口 · '+(!state.show?'请点「显示眼型与视窗」查看视窗':(mm<3?'橙色视窗 · '+(mm===0?'与眼眶重叠':'不足 3 mm')+'，请调整':'薄荷色为视窗投影（非实际切孔）')+' · 含扩口投影净距 '+(Math.floor(mm*100)/100).toFixed(2)+' mm');
+ // Enlarged orthographic outline from the identical cutter coordinates.
+ const loop=sightLoop(state),box=extent(loop),pad=1.3;
+ $('portOutline').setAttribute('viewBox',[box.x-pad,box.y-pad,box.w+2*pad,box.h+2*pad].join(' '));
+ $('portOutlinePath').setAttribute('d',pathData(loop));
+ $('portOutlinePath').setAttribute('fill',mm<3?'#ff9061':'#66dfc4');
  for(const [i,row] of [...$('portEdit').children].entries()){
   let v=state.port[i],a=row.children[2];setPortRange(row,i,a);a.value=v;a.style.setProperty('--l','0%');a.style.setProperty('--r',100*(v-a.min)/(a.max-a.min)+'%');row.lastChild.textContent=v.toFixed(2)
  }
