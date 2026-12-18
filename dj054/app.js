@@ -149,7 +149,46 @@ function solid(F){const v=[],f=[],ids=new Map(),edges=[new Map(),new Map()],cols
 // Connected test prints. Strip seams use the exact same samples at x=±a.
 // A mount. Front view uses (x,t), t=-Z. Insertion from +Y to -Y.
 // Positive distance from the aperture is defined in the FRONT projection.
-function adhesiveSet(s,quick=false,onlyDish=false,wideRim=false){
+// V9.2 optional print-only reinforcement. Sample the forward wall as
+// a height field and take the upper envelope of balls around its vertices.
+// Never move the front, the bonding land, or any vertex in X or Z.
+// The extra material is behind the lip. Keep the original rear Y bound.
+function insertBack92(g,side,N){
+ const v=g.v, radius=2.67, limit=.60, bins=new Map();
+ const key=(x,z)=>Math.floor(x/radius)*1024+Math.floor(z/radius);
+ let rear=-Infinity;
+ for(let i=0;i<v.length;i+=3){
+  rear=Math.max(rear,v[i+1]);
+  if(i>=side-3*N)continue; // omit vertical wall and leading bevel
+  const k=key(v[i],v[i+2]);if(!bins.has(k))bins.set(k,[]);
+  bins.get(k).push(i)
+ }
+ let moved=0,limited=0,maxShift=0;
+ const shift=new Float64Array(v.length/3);
+ for(let i=side+3*N;i<v.length;i+=3){
+  const x=v[i],y=v[i+1],z=v[i+2],k=key(x,z);
+  let target=y;
+  for(let u=-1;u<=1;u++)for(let j=-1;j<=1;j++){
+   const ids=bins.get(k+1024*u+j);if(!ids)continue;
+   for(const q of ids){
+    if(v[q+1]+radius<=target)continue;
+    const r=radius*radius-(x-v[q])**2-(z-v[q+2])**2;
+    if(r>0)target=Math.max(target,v[q+1]+Math.sqrt(r))
+   }
+  }
+  const dy=Math.min(limit,rear-y,target-y);
+  if(target-y>dy+1e-6)limited++;
+  shift[i/3]=dy;
+  // Continue the rear bevel without moving the front edge of the sidewall.
+  if(i<side+6*N)shift[i/3-N]=dy
+ }
+ for(let i=side;i<v.length;i+=3){
+  const y=v[i+1];v[i+1]+=shift[i/3];
+  if(v[i+1]>y){moved++;maxShift=Math.max(maxShift,v[i+1]-y)}
+ }
+ return {moved,limited,maxShift,rear,limit,sampleRadius:radius}
+}
+function adhesiveSet(s,quick=false,onlyDish=false,wideRim=false,insertBack=false){
  const m=spec(s),F=field(s);F.unsafe=false;
  if(!m.op)return shutPanel(s,quick);
  const {a,h,cy,bend,r,clear,depth}=m,N=quick?112:224,A=a+2.1,H=h+2.1,B=bend*(A/a)**2;
@@ -180,12 +219,14 @@ function adhesiveSet(s,quick=false,onlyDish=false,wideRim=false){
  const nr=quick?22:Math.ceil(Math.max(48,A/.32,H/.21));let section=[];
  for(let j=0;j<=nr;j++){let t=j/nr,z=flange+(depth-flange)*dome(t),k=clamp((1-t)/.26,0,1),gain=k*k*(3-2*k);const front=(x,y)=>Math.max(flange,z-gain*relief(m,x,y,s.oral));section.push([0,j===0?front(0,cy):front,t])}
  for(let d of fill(0,land-bevel,.46))section.push([d,flange]);
+ const rearSide=3*(1+(section.length+1)*N);
  section.push([land-bevel,flange],[land,flange+bevel],[land,flange+thick-bevel],[land-bevel,flange+thick]);
  const back=l=>flange+thick+(depth-flange)*dome(l/(H+2.55));
  for(let d of fill(land-bevel,0,.32))section.push([d,back(H+d)]);
  for(let j=nr;j>=0;j--){let t=j/nr;section.push([0,back(t*H),t])}
  cup.connect(section);let bowl=cup.finish();
- return {plate,socket,bowl,m,unsafe:!!F.unsafe,B:H+outer+3.3+Math.abs(B)*.35,limit:A+outer+3.1,seat,flange,land,edge:inner};
+ const insertStats=insertBack?insertBack92(bowl,rearSide,N):null;
+ return {plate,socket,bowl,m,insertStats,unsafe:!!F.unsafe,B:H+outer+3.3+Math.abs(B)*.35,limit:A+outer+3.1,seat,flange,land,edge:inner};
 }
 function makeParts(s,quick=false){return adhesiveSet(s,quick,quick)}
 
@@ -1294,7 +1335,7 @@ function chinWall91(w,v,nrm,s){
  }
  return {moved,maxShift,maxY,limited,rimWidth:m.op?3.25:null};
 }
-function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce){
+function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce,insertBack=false){
  const M=K.Manifold,trash=[],keep=g=>{trash.push(g);return g},log=[];
  function verify(g,name){const status=g.status();if(status!=='NoError'||g.isEmpty())throw Error(name+' '+status);log.push([name,g.numTri(),g.genus(),Math.round(g.volume())]);return g}
  const mesh=(v,f)=>keep(new M(new K.Mesh({numProp:3,vertProperties:new Float32Array(v),triVerts:new Uint32Array(f)})));
@@ -1338,7 +1379,7 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce){
  const g=portTool(s,side,refined||{v,f:body},w);audit(g);const tool=verify(mesh(g.v,g.f),'圆滑扩口刀具');
  log.push(['视窗投影深度',g.depthMin,g.depthMax]);
  front=verify(sub(front,tool),'视窗');if(front.genus()!==old+2)throw Error('视窗与眼眶重合')}
- stage('合并口部结构');let p=fusedArch(K,s,adhesiveSet(s,false,false,lower)),m=p.m,F=field(s),ins=null;
+ stage('合并口部结构');let p=fusedArch(K,s,adhesiveSet(s,false,false,lower,insertBack)),m=p.m,F=field(s),ins=null;
  if(p.unsafe)throw Error('嘴周超出可用区域');
  if(m.op){let old=front.genus();const bore=lipTool(m,F);audit(bore);front=verify(sub(front,mesh(bore.v,bore.f)),'圆角嘴洞');if(front.genus()!==old+1)throw Error('嘴洞异常');
  let step=verify(mesh(p.socket.v,p.socket.f),'随形台阶');
@@ -1377,7 +1418,7 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce){
  front=verify(sub(front,slot(-13)),'前穿带孔');back=verify(sub(back,slot(13)),'后穿带孔')}
  stage('三件装配检查');checkGap(front,back,'前后壳');if(ins)checkGap(ins,back,'口腔与后壳');
  const faceMesh=output(front,'前脸');
- return {chin,socketWeld,qaLoops:{eye:outline,port:sightLoop(s)},viewport:{style:s.portStyle,params:s.port.slice(),flare:portFlare(s),projectedGap:portGap(s).mm},nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
+ return {chin,insertStats:p.insertStats||null,socketWeld,qaLoops:{eye:outline,port:sightLoop(s)},viewport:{style:s.portStyle,params:s.port.slice(),flare:portFlare(s),projectedGap:portGap(s).mm},nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
  }catch(e){stage(JSON.stringify(log));throw e}finally{for(let a of trash.reverse())if(!a.isDeleted())a.delete()}
 }
 

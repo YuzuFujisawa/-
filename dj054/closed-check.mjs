@@ -49,7 +49,12 @@ for(const id of run.length?run:['1','3','2','4','5','6','smile','open']){
   const gap=model.gap2D(model.shape(s).pts,model.sightLoop(s)).mm;
   assert(gap>=3);
   const smooth=!['original','raw'].includes(id),reinforce=!['original','v4'].includes(id);
-  const out=model.headBuild(K,s,()=>{},smooth,reinforce);
+  const extra=process.env.QA_INSERT==='1';
+  const out=model.headBuild(K,s,()=>{},smooth,reinforce,reinforce,extra);
+  if(extra&&opening){
+   assert(out.insertStats?.moved>0&&out.insertStats.maxShift<=.60001);
+   console.log(id,'insertBack',JSON.stringify(out.insertStats));
+  }else assert.equal(out.insertStats,null);
   if(reinforce){
    const {moved,maxShift,limit,samples,before,after}=out.nose;
    assert(moved>0&&maxShift<=limit&&samples>1000);
