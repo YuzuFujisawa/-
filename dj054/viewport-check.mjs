@@ -71,6 +71,7 @@ console.log('chin',JSON.stringify(out.chin));
 console.log('nose',JSON.stringify(out.nose));
 console.log('windows',out.log.filter(x=>x[0].includes('视窗')));
 const prefix=process.argv.slice(2).join('-');
+if(process.env.QA_PARTS)fs.writeFileSync(path.join(process.env.QA_PARTS,prefix+'-eye.json'),JSON.stringify(out.qaLoops.eye));
 if(process.env.QA_PARTS)fs.writeFileSync(path.join(process.env.QA_PARTS,prefix+'-loop.json'),JSON.stringify(model.sightLoop(s)));
 const report=await PrintPreflight.run(K,out,async(g,key)=>{
  model.audit(g);const b=model.binary(g);if(process.env.QA_PARTS)fs.writeFileSync(path.join(process.env.QA_PARTS,prefix+'-'+key+'.stl'),b);

@@ -71,3 +71,25 @@ assert(!zip['insert.stl']);
 $('printQA-nose').checked=false;$('printQA-nose').onchange();
 assert($('get4').hidden&&$('printQA-report').hidden&&$('printQA-exports').hidden);
 assert(!$('printQA-ack').checked);
+
+// Exercise the opt-in path from the built page, including stale export invalidation.
+if(process.env.QA_INSERT==='1'){
+ ctx.state.index=4;ctx.state.oral=4;ctx.state.mouth=[34,96,46,0,66,16,30];
+ $('printQA-nose').checked=true;$('printQA-insert').checked=true;
+ $('printQA-insert').onchange();await $('run4').onclick();$('printQA-report').onclick();
+ const check=JSON.parse(files.get('DJ054-print-qa.json'));
+ assert.equal(check.status,'review-required',check.error);
+ assert(check.settings.insertBack&&check.results.insertBack.moved>0);
+ assert(check.results.insertBack.maxShift<=.60001);
+ assert($('printQA-exports').hidden);
+ $('printQA-ack').checked=true;$('printQA-ack').onchange();
+ for(const button of $('printQA-exports').children)button.onclick();
+ $('get4').onclick();
+ const assembled=fflate.unzipSync(files.get('DJ054-fit.zip'));
+ const insert=files.get('DJ054-insert.stl');
+ assert.deepEqual(insert,assembled['insert.stl']);
+ if(process.env.QA_REFERENCE)assert(Buffer.from(insert).equals(fs.readFileSync(process.env.QA_REFERENCE)));
+ $('printQA-insert').checked=false;$('printQA-insert').onchange();
+ assert($('printQA-exports').hidden&&$('get4').hidden&&$('printQA-report').hidden&&!$('printQA-ack').checked);
+ console.log('PASS V9.2 optional insert: report, gate, actual STL, ZIP and reset');
+}
