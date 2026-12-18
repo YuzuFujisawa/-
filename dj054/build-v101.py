@@ -19,7 +19,7 @@ def build(root):
     app=replace(app,'insertBack=false,detail=true){','insertBack=false,detail=true,bevel=true){')
     app=replace(app,'let neck=cut(circle(0,36,79,85,144),2,-210,-71);',"""let neck;
  if(bevel){
-  const cutter=neckEntry101(refined||{v,f:body});
+  const cutter=neckEntry101(refined||{v,f:body},{v:w,f:body});
   audit(cutter);neck=verify(mesh(cutter.v,cutter.f),'颈口外侧倒角');
  }else neck=cut(circle(0,36,79,85,144),2,-210,-71);
  """)
