@@ -1312,6 +1312,13 @@ function chinWall91(w,v,nrm,s){
   const groove=m.op?0:.40*smooth((m.a+5-Math.abs(x))/5)*smooth((6-Math.abs(t-m.line(x)))/3);
   const curve=.30*smooth(deficit/.70);
   let d=Math.min(3.10,Math.max(0,deficit+curve+groove))*smooth(margin)*noseMask;
+  if(m.op){
+   // Fade the chin correction out at the upper aperture. Keep the lip cutter
+   // and socket geometry unchanged, and include the neighboring mesh ring.
+   const upper=m.line(x)-m.span(x);
+   const edge=Math.max((Math.abs(x)-m.a-2)/4,(Math.abs(t-upper)-3)/4);
+   d*=smooth(edge);
+  }
   if(d<1e-5)continue;
   if(m.op&&Math.abs(x)<m.a+16&&Math.abs(t-m.cy)<m.h+Math.abs(m.bend)*2+16){
    // Limit against the same height field as the insert. Follow the actual
