@@ -1,19 +1,28 @@
 // A flared entrance on the underside only. Keep the 144-sided inner
 // opening and the seam cutters unchanged. Query the deformed outer mesh.
-function neckEntry101(surface){
+function neckEntry101(surface,inside){
  const N=144,ring=Array.from({length:N},(_,i)=>{
   const t=2*Math.PI*i/N;
   return [79*Math.cos(t),36+85*Math.sin(t)];
  });
  // Rotate coordinates so portSurface samples minimum Z in the XY plane.
- const a=surface.v,w=new Float32Array(a.length);
- for(let i=0;i<a.length;i+=3){w[i]=a[i];w[i+1]=a[i+2];w[i+2]=-a[i+1]}
- const bottom=portSurface(w,surface.f,ring);
+ function project({v:a,f}){
+  const w=new Float32Array(a.length);
+  for(let i=0;i<a.length;i+=3){w[i]=a[i];w[i+1]=a[i+2];w[i+2]=-a[i+1]}
+  const query=portSurface(w,f,ring);
+  return (x,y)=>{
+   try{return query(x,y)}
+   catch{throw Error('无法定位颈口，关闭颈口倒角后请重新预检')}
+  };
+ }
+ const bottom=project(surface),ceiling=project(inside);
  const h=ring.map(([x,y])=>{
   const z=bottom(x,y),u=clamp((Math.abs(x)/79-.66)/.20,0,1);
   if(z>=-73||z<=-202)throw Error('颈口底面超出倒角范围，请关闭倒角并复查');
   // Fade into the original vertical cut near the chin and at the back.
-  return z-3*(1-u*u*(3-2*u));
+  // Leave an axial land of 3 mm plus a sampling margin. Move the
+  // transition down in thin regions, never move the inner surface.
+  return Math.min(z-3*(1-u*u*(3-2*u)),ceiling(x,y)-3.25-1.4);
  });
  const v=[],f=[],profile=[[1.22,-210],[1.22,-.6],[.18,.70],[0,1.4],[0,-71]];
  profile.forEach(([dr,dz],k)=>{
