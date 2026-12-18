@@ -100,11 +100,13 @@ $('run4').onclick=async()=>{
   result.nose=out.nose||null;
   result.chin=out.chin||null;
   result.eyeWeld=out.eyeWeld||null;
+  result.socketWeld=out.socketWeld||null;
   result.viewport=out.viewport||null;
   if(result.nose?.after.below)result.warning=true;
   show(result);
   if(result.viewport){const v=result.viewport;row('眉部视窗',[v.style==='B'?'B 型平底圆弧 · 内侧扩口 '+fmt(v.flare,2)+' mm/边':'旧草稿椭圆直通孔','中心间距 '+fmt(v.params[0],1)+' mm · 含扩口投影净距 '+fmt(v.projectedGap,2)+' mm','投影净距不是实际视野或全局壁厚，仍需试配。'],'good')}
   if(result.eyeWeld)row('眼眶微小边修复',['已合并一条极短边，位移 '+fmt(result.eyeWeld.shift,7)+' mm。已对修复后的网格重新预检。'],'warn');
+  if(result.socketWeld)row('口腔台阶微边修复',['合并一条极短边，位移 '+fmt(result.socketWeld.shift,8)+' mm，已重新预检。'],'warn');
   if(result.chin){
    const c=result.chin;
    row('下巴内壁与口腔台阶',[

@@ -1207,10 +1207,9 @@ function noseWall05(w,outer,s){
  }
  return {moved,maxShift,limit,samples:samples.length,before,initial,after:result};
 }
-// A cut through a vertex can leave a microscopic sliver at an eye rim.
-// Handle only one isolated, sub-0.0001 mm triangle. Require a manifold
-// edge link, preserve the orientation of its fan, then run full audit again.
-function weldEye05(g,outline){
+// A Boolean can leave a single microscopic edge at a cut. Require a
+// manifold link, check every changed fan normal and re-audit the output.
+function weldCut91(g,outline,socketLoop=null){
  const {v,f}=g;
  const pt=i=>new THREE.Vector3().fromArray(v,3*i);
  const normal=(a,b,c)=>pt(b).sub(pt(a)).cross(pt(c).sub(pt(a)));
@@ -1219,18 +1218,23 @@ function weldEye05(g,outline){
   const a=f[i],b=f[i+1],c=f[i+2];
   if(normal(a,b,c).lengthSq()>1e-16)continue;
   if(pair)return null;
-  const p=pt(a),x=Math.abs(p.x),t=-p.z;
-  if(p.y>=-60||!outline.some(([u,h],j)=>{
-   const [u1,h1]=outline[(j+1)%outline.length],dx=u1-u,dt=h1-h;
+  const edges=[[a,b],[b,c],[c,a]].map(([u,h])=>[u,h,pt(u).distanceTo(pt(h))]).sort((u,h)=>u[2]-h[2]);
+  const p=pt(edges[0][0]),x=Math.abs(p.x),t=-p.z;
+  const near=loop=>loop.some(([u,h],j)=>{
+   const [u1,h1]=loop[(j+1)%loop.length],dx=u1-u,dt=h1-h;
    const k=Math.max(0,Math.min(1,((x-u)*dx+(t-h)*dt)/(dx*dx+dt*dt)));
    return Math.hypot(x-u-k*dx,t-h-k*dt)<.0001;
-  }))return null;
-  const edges=[[a,b],[b,c],[c,a]].map(([u,h])=>[u,h,pt(u).distanceTo(pt(h))]).sort((u,h)=>u[2]-h[2]);
-  if(edges[2][2]>.0001||edges[0][2]>.00001)return null;
-  pair=edges[0];
+  });
+  const socket=socketLoop&&near(socketLoop);
+  if(p.y>=-60||(!socket&&!near(outline)))return null;
+  // Only the buried socket base may have a longer third side. Both
+  // endpoints must still be within 0.000005 mm of each other.
+  if(socket ? (edges[0][2]>.000005||edges[2][2]>.7)
+            : (edges[2][2]>.0001||edges[0][2]>.00001))return null;
+  pair=[...edges[0],socket?'socket':'eye'];
  }
  if(!pair)return null;
- const [keep,drop,shift]=pair,L=new Set(),R=new Set(),faces=[];
+ const [keep,drop,shift,region]=pair,L=new Set(),R=new Set(),faces=[];
  let removed=0;
  for(let i=0;i<f.length;i+=3){
   const tri=[f[i],f[i+1],f[i+2]],left=tri.includes(keep),right=tri.includes(drop);
@@ -1247,7 +1251,7 @@ function weldEye05(g,outline){
  if(removed!==2||[...L].filter(id=>R.has(id)&&id!==keep&&id!==drop).length!==2)return null;
  const vertices=new Float32Array(v.length-3);
  vertices.set(v.subarray(0,drop*3));vertices.set(v.subarray(drop*3+3),drop*3);
- return {mesh:{v:vertices,f:Uint32Array.from(faces,id=>id>drop?id-1:id)},shift};
+ return {mesh:{v:vertices,f:Uint32Array.from(faces,id=>id>drop?id-1:id)},shift,region};
 }
 // V9.1. A fixed +Y offset loses normal thickness where the chin turns down.
 // Restore the normal component on the lower face, preserving the original
@@ -1299,14 +1303,17 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce){
  const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(2*Math.PI*i/n));
  const circle=(x,y,a,b,n=64,angle=0)=>loop(n,t=>[x+a*Math.cos(t),y+b*Math.sin(t)+angle*Math.cos(t)]);
  function checkGap(a,b,tag){let g=both(a,b);if(g.status()!=='NoError'||!g.isEmpty()&&g.volume()>1e-4)throw Error(tag+' 有干涉 '+g.volume());}
- let eyeWeld=null;
+ let eyeWeld=null,socketWeld=null;
  function output(part,name){
   const mm=part.getMesh();let g={v:mm.vertProperties,f:mm.triVerts};
   try{audit(g)}catch(error){
    if(name!=='前脸'||!error.message.includes('退化面'))throw error;
-   const repaired=weldEye05(g,shape(s).pts);
+   const mouth=spec(s);
+   const repaired=weldCut91(g,shape(s).pts,lower&&mouth.op?lipRing(mouth,1.55):null);
    if(!repaired)throw error;
-   g=repaired.mesh;audit(g);eyeWeld={shift:repaired.shift};
+   g=repaired.mesh;audit(g);
+   if(repaired.region==='socket')socketWeld={shift:repaired.shift};
+   else eyeWeld={shift:repaired.shift};
   }
   if(mm.mergeFromVert?.length)throw Error(name+' 接缝需焊合');let pieces=part.decompose();pieces.forEach(keep);if(pieces.length!==1)throw Error(name+' 有游离块 '+pieces.length);return g}
  try{
@@ -1370,7 +1377,7 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce){
  front=verify(sub(front,slot(-13)),'前穿带孔');back=verify(sub(back,slot(13)),'后穿带孔')}
  stage('三件装配检查');checkGap(front,back,'前后壳');if(ins)checkGap(ins,back,'口腔与后壳');
  const faceMesh=output(front,'前脸');
- return {chin,qaLoops:{eye:outline,port:sightLoop(s)},viewport:{style:s.portStyle,params:s.port.slice(),flare:portFlare(s),projectedGap:portGap(s).mm},nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
+ return {chin,socketWeld,qaLoops:{eye:outline,port:sightLoop(s)},viewport:{style:s.portStyle,params:s.port.slice(),flare:portFlare(s),projectedGap:portGap(s).mm},nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
  }catch(e){stage(JSON.stringify(log));throw e}finally{for(let a of trash.reverse())if(!a.isDeleted())a.delete()}
 }
 

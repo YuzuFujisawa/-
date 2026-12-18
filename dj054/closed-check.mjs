@@ -63,6 +63,12 @@ for(const id of run.length?run:['1','3','2','4','5','6','smile','open']){
   }else assert.equal(out.nose,null);
   assert.deepEqual(model.pos,before);
   if(id==='extreme'){assert(out.eyeWeld?.shift<=.00001);console.log('eyeWeld',out.eyeWeld)}else assert.equal(out.eyeWeld,null);
+  if(id==='open'){
+   assert(out.socketWeld?.shift>0&&out.socketWeld.shift<=.000005);
+   console.log('socket weld',out.socketWeld.shift);
+  }
+  if(reinforce)assert(out.chin?.maxShift>0&&out.chin.maxShift<=3.1);
+  else assert.equal(out.chin,null);
   if(!smooth)assert.equal(out.smoothing,null);
   else assert(out.smoothing.quads>0&&out.smoothing.maxOffset<=.55);
   console.log(id,out.log.filter(x=>x[0].startsWith("浅嘴线")).map(x=>x[0]));
