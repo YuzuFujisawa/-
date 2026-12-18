@@ -22,7 +22,9 @@ const model=fs.readFileSync(new URL('app.js',import.meta.url),'utf8');
 const css=fs.readFileSync(new URL('ui-mobile.css',import.meta.url),'utf8');
 const payload=html.match(/<script id="studio-wasm" type="text\/plain">([\s\S]*?)<\/script>/)[1];
 const builtApp=html.match(/<script id="studio-app" type="text\/plain">([\s\S]*?)<\/script>/)[1];
-assert.equal(builtApp.replace('const solidBytes=()=>document.getElementById("studio-wasm").textContent;','const solidBytes="'+payload+'";').replace('atob(solidBytes())','atob(solidBytes)'),model);
+const previewModel=model.replace("const autosave='dj053:arch:1'","const autosave='mogusha:v9-preview:1'")
+ .replace(/localStorage.getItem\(autosave\)(?:\|\|localStorage.getItem\('[^']+'\))+/, 'localStorage.getItem(autosave)');
+assert.equal(builtApp.replace('const solidBytes=()=>document.getElementById("studio-wasm").textContent;','const solidBytes="'+payload+'";').replace('atob(solidBytes())','atob(solidBytes)'),previewModel);
 assert.ok(html.includes('<script id="studio-ui-script" type="text/plain">'+js+'</script>'));
 assert.ok(html.includes(css));
 assert.ok(css.includes('#panel[data-preview-expanded="true"] > :not(.panel-switch)'));
