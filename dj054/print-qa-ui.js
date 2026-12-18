@@ -14,7 +14,7 @@ function syncExports(){
 const fmt=(n,d=3)=>Number.isFinite(n)?n.toFixed(d):'—';
 function reset(){current=null;meshOutput=null;modelState=null;report=null;zip4=null;panel.hidden=true;summary.textContent='';list.replaceChildren();exportsBox.replaceChildren();ack.checked=false;ackRow.hidden=true;syncExports();}
 function reportFor(status,result,error=''){
- return {format:'Mogusha STL Print Preflight',version:9,build:'9.1',createdAt:new Date().toISOString(),units:'mm',status,notice:'Geometry checks only; wall sampling is not a global minimum; no physical print or fit certification.',error:error||null,settings:{shellTarget:3,samplesPerPart:8000},results:result||null};
+ return {format:'Mogusha STL Print Preflight',version:9,build:'9.2',createdAt:new Date().toISOString(),units:'mm',status,notice:'Geometry checks only; wall sampling is not a global minimum; no physical print or fit certification.',error:error||null,settings:{insertBack:!!$('printQA-insert').checked,shellTarget:3,samplesPerPart:8000},results:result||null};
 }
 function setupExports(out,s){
  meshOutput=out;modelState=s;exportsBox.replaceChildren();
@@ -75,7 +75,7 @@ function show(result){
  row('实体装配',result.assembly.pairs.map(p=>PrintPreflight.LABELS[p.a]+' / '+PrintPreflight.LABELS[p.b]+' · '+(p.ok?'未发现超阈值实体干涉':'实体干涉或计算异常')+' · '+fmt(p.volume,6)+' mm³'),result.assembly.ok?'good':'bad');
 }
 const originalSee4=see4;see4=function(){reset();return originalSee4()};
-$('printQA-chin').onchange=$('printQA-nose').onchange=$('printQA-smooth').onchange=()=>{reset();clear4();$('msg4').textContent='打印设置已改变，请重新生成并质检 STL。'};
+$('printQA-insert').onchange=$('printQA-chin').onchange=$('printQA-nose').onchange=$('printQA-smooth').onchange=()=>{reset();clear4();$('msg4').textContent='打印设置已改变，请重新生成并质检 STL。'};
 ack.onchange=syncExports;
 reportButton.onclick=()=>{if(working4||!report)return;try{download('DJ054-print-qa.json',JSON.stringify(report,null,2))}catch(e){$('msg4').textContent='报告保存失败 · '+(e.message||String(e))}};
 $('get4').onclick=()=>{
@@ -91,7 +91,7 @@ $('run4').onclick=async()=>{
   let K=await solidKernel04(),s=clean(state);updateMesh(s);
   msg.textContent='生成真实前后壳 · 请保持页面打开…';await next();
   // Existing original strict model validation remains intact.
-  const out=headBuild(K,s,()=>{},$('printQA-smooth').checked,$('printQA-nose').checked,$('printQA-chin').checked);
+  const out=headBuild(K,s,()=>{},$('printQA-smooth').checked,$('printQA-nose').checked,$('printQA-chin').checked,$('printQA-insert').checked);
   msg.textContent='开始独立几何预检…';await next();
   const result=await PrintPreflight.run(K,out,(g,key,progress)=>analyze(g,key,progress,out.qaLoops),phase=>{msg.textContent=phase});
   const groove=(out.log||[]).filter(r=>r[0].startsWith('浅嘴线 '));
@@ -99,6 +99,8 @@ $('run4').onclick=async()=>{
   result.smoothing=out.smoothing||null;
   result.nose=out.nose||null;
   result.chin=out.chin||null;
+  result.insertBack=out.insertStats||null;
+  if(result.insertBack)result.warning=true;
   result.eyeWeld=out.eyeWeld||null;
   result.socketWeld=out.socketWeld||null;
   result.viewport=out.viewport||null;
@@ -107,6 +109,10 @@ $('run4').onclick=async()=>{
   if(result.viewport){const v=result.viewport;row('眉部视窗',[v.style==='B'?'B 型平底圆弧 · 内侧扩口 '+fmt(v.flare,2)+' mm/边':'旧草稿椭圆直通孔','中心间距 '+fmt(v.params[0],1)+' mm · 含扩口投影净距 '+fmt(v.projectedGap,2)+' mm','投影净距不是实际视野或全局壁厚，仍需试配。'],'good')}
   if(result.eyeWeld)row('眼眶微小边修复',['已合并一条极短边，位移 '+fmt(result.eyeWeld.shift,7)+' mm。已对修复后的网格重新预检。'],'warn');
   if(result.socketWeld)row('口腔台阶微边修复',['合并一条极短边，位移 '+fmt(result.socketWeld.shift,8)+' mm，已重新预检。'],'warn');
+  if(result.insertBack){
+   const b=result.insertBack;
+   row('口腔背面局部补厚',['移动 '+b.moved+' 个顶点，最大位移 '+fmt(b.maxShift)+' mm。','局部净空会减少，请试装并复查壁厚。'],'warn');
+  }
   if(result.chin){
    const c=result.chin;
    row('下巴内壁与口腔台阶',[

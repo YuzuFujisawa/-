@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 import {Worker as NodeWorker} from 'node:worker_threads';
 import {createRequire} from 'node:module';
-const html=fs.readFileSync(new URL('../V9.1-Preview.html',import.meta.url),'utf8'),source=html.match(/<script id="printQA-worker-source" type="text\/plain">([\s\S]*?)<\/script>/)[1];
+const html=fs.readFileSync(new URL('../V9.2-Preview.html',import.meta.url),'utf8'),source=html.match(/<script id="printQA-worker-source" type="text\/plain">([\s\S]*?)<\/script>/)[1];
 const elems=new Map();
 class El{constructor(){this.hidden=false;this.checked=false;this.disabled=false;this.textContent='';this.children=[]}append(...a){this.children.push(...a)}replaceChildren(...a){this.children=a}querySelectorAll(){return ['run4','get4','printQA-ack','printQA-report','exit4'].map($)}}
 function $(id){if(!elems.has(id))elems.set(id,new El());return elems.get(id)}
@@ -35,7 +35,7 @@ console.log($('msg4').textContent);
 $('printQA-report').onclick();
 const report=JSON.parse(files.get('DJ054-print-qa.json'));
 assert.equal(report.version,9);
-assert.equal(report.build,'9.1');
+assert.equal(report.build,'9.2');
 assert(report.results.chin.moved>0&&report.results.chin.maxShift<=3.1);
 const nose=report.results.nose;
 assert(nose.maxShift>0&&nose.maxShift<=.90);

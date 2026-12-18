@@ -57,5 +57,8 @@ def inert(id,code):
 page=layout+inert('studio-app',app)+inert('studio-ui-script',ui)+inert('printQA-worker-source',worker)+inert('studio-print-core',qa_core)+inert('studio-print-ui',qa_ui)+inert('studio-wasm',wasm.group(1))+'</body></html>'
 assert '<title>蘑菇莎捏脸屋' in page
 assert "连续平齿排 · 宽" in app and 'toothGauge' in app and '连续平齿' in app
-out=root/'V9.1-Preview.html';tmp=out.with_suffix('.next');tmp.write_text(page);tmp.replace(out)
+# Apply only static mobile labels and CSS to the newly compiled preview.
+from mobile92 import apply_mobile
+page=apply_mobile(page,root)
+out=root/'V9.2-Preview.html';tmp=out.with_suffix('.next');tmp.write_text(page);tmp.replace(out)
 print(f'Built {out.name}: {out.stat().st_size} bytes')
