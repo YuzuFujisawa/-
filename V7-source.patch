@@ -1,0 +1,263 @@
+diff --git a/dj054/PRINT-QA.md b/dj054/PRINT-QA.md
+index 94b70b8055ccc448d6d4ceaaad9520ab53db53ed..c0e7559af1503ae47218dbc6bb584b97d6178dc7 100644
+--- a/dj054/PRINT-QA.md
++++ b/dj054/PRINT-QA.md
+@@ -112 +112,15 @@ node dj054/download-check.mjs
+ 旧版 `flat-check.mjs` 依赖仓库之外的临时文件，已替换成自包含整合测试的兼容入口，验证实际平牙拓扑、连续冠形、牙齿滑块、旧稿及唇缘刀具。
++
++## V7 鼻下补厚与分区复查
++
++V6 第一轮补厚后若仍有低于 3 mm 的采样值，按嘴缘投影及相邻三角形的范围保护开口，靠近口腔台阶时保留原位移约束。只移动鼻下内壁，最多追加三轮。相对未补厚模型的累计位移上限仍为 0.90 mm，会局部减少佩戴净空。通过原有开关可关闭补厚。
++
++每件壳的分区统计涵盖所有有效射线，按起点归类。眼眶与视窗使用当前轮廓在 XZ 平面 5 mm 邻域及深度条件，鼻口、后壳通风孔与颈口使用位置范围估计。JSON 记录各区最低值与起点。共顶点的短射线可能打到邻面，仍计入告警。口腔件单独检查，不按壳体目标验收。
++
++以 585bc7f 为对照，运行上列 15 组 closed-check 及 node dj054/print-e2e-test.mjs。全部完成，均有警告，无阻断，未检出非相邻面交叠或装配体积干涉。以下为平牙大张嘴样例。
++
++- 三角面数为前脸 171048、后壳 124748、口腔 96252。后壳与口腔 STL 逐字节不变。双虎牙组口腔 96238 面，也未改变。
++- 开孔前，鼻部 1899 次抽样中低于 3 mm 的读数由 117 降到 0。另用 Blender 4.3.2 读取最终二进制 STL，选取面心 |X| < 14、Y < −98、−101 < Z < −69 mm 且单位法线 Y > 0.15 的 635 个面。每面按 12 等分的重心网格采 91 次，包含重复边点。对 |X| < 29、Y < −75、−115 < Z < −53 mm 且法线 Y < −0.1 的候选面做 BVH 最近距离查询。57785 次读数中低于目标的由 1385 降到 0，最低值由 2.889 提高到 3.013 mm。正面沿 +Y 投射的鼻口区域 142029 条射线首交深度未见变化。
++- 全壳法向射线中，前脸 243/7710 低于目标，眼眶附近 3/135、视窗附近 0/47、鼻下及口周 56/395、其余 184/7133。后壳 60/7811，通风孔附近 10/578、颈口附近 50/191、其余 0/7042。两套测量范围和方法不同，不能用鼻部结果替代整壳结论。
++- Blender 复测两版，前脸 0.021 mm 与眼眶 0.274 mm 均命中共边面。口周从 (−4.364, −104.341, −100.739) 到 (−4.453, −104.341, −99.212) mm 的 1.529 mm 射线两面不共顶点。将最近距离筛查扩到口腔台阶附近还测到约 1.849 mm，两端均在正面首交之后。以上短距离在 V6 已存在，仍要检查开口、台阶与切片，不能直接解释为外壁厚度。
++- 极限脸型的口周扩展范围仍有低于目标的读数。未验证所有滑块组合、手机实机性能、树脂试印、装配强度、头围 58 cm 及单侧 20 mm 含内衬净空。只作为试件候选。
+diff --git a/dj054/app.js b/dj054/app.js
+index 4e6259e8b43027c5cbf547c4363f054475f041ad..a40c70605627c4e2ef6f0e1140fad6544f7b8648 100644
+--- a/dj054/app.js
++++ b/dj054/app.js
+@@ -1067,4 +1067,59 @@ function noseWall05(w,outer,s){
+  }
+- const after=inspect(false);
+- return {moved,maxShift,limit,samples:samples.length,before,after};
++ const initial=inspect(false);
++ if(!initial.below)return {moved,maxShift,limit,samples:samples.length,before,after:initial};
++ // V7 second pass. Bound the upper edge of each projected lip-tool segment
++ // over the triangle's entire X interval, including the rounded entrance.
++ const rim=m.op?lipRing(m,lipRoll(m)[0][0]):null;
++ function safeTop(lo,hi){
++  if(!rim)return hi < -m.a-1 || lo > m.a+1 ? Infinity : m.cy-Math.max(0,m.bend)-1.34;
++  let top=Infinity;
++  for(let j=0;j<rim.length;j++){
++   const a=rim[j],b=rim[(j+1)%rim.length];
++   if(Math.max(a[0],b[0])>=lo-1&&Math.min(a[0],b[0])<=hi+1)
++    top=Math.min(top,a[1],b[1]);
++  }
++  return top-1;
++ }
++ // Keep the original field cap anywhere a triangle can reach the socket.
++ const seatTop=m.op?Math.min(...lipRing(m,2.1).map(p=>p[1]))-(4.4+m.clear+1.9)-1:Infinity;
++ const protectedRim=new Uint8Array(locked.length),nearSeat=new Uint8Array(locked.length);
++ for(let i=0;i<body.length;i+=3){
++  const a=body[i],b=body[i+1],c=body[i+2];
++  if(!points.has(a*3)&&!points.has(b*3)&&!points.has(c*3))continue;
++  const lo=Math.min(w[a*3],w[b*3],w[c*3]),hi=Math.max(w[a*3],w[b*3],w[c*3]);
++  const end=-Math.min(w[3*a+2],w[3*b+2],w[3*c+2]);
++  if(end>=seatTop)nearSeat[a]=nearSeat[b]=nearSeat[c]=1;
++  if(end>=safeTop(lo,hi))
++   protectedRim[a]=protectedRim[b]=protectedRim[c]=1;
++ }
++ for(const p of patch){
++  p.extra=0;
++  if(lipField&&!nearSeat[p.i/3])p.cap=limit;
++  p.weight=protectedRim[p.i/3]?0:ramp(Math.min((Math.max(eyeL-Math.abs(p.x),p.t-eyeBottom)-4)/4,(p.t-64)/4,(safeTop(p.x,p.x)-p.t)/2));
++ }
++ // Use the same probe set and the same displacement budget as the first pass.
++ // Diffuse local requests only within this patch. Never move a locked vertex.
++ let result=initial;
++ for(let it=0;it<3&&result.below;it++){
++  inspect(true);
++  const requests=patch.filter(p=>p.extra>0&&p.weight>0);
++  for(const p of patch){
++   if(!p.weight)continue;
++   let extra=p.extra;
++   for(const q of requests){
++    const d=(p.x-q.x)**2+(p.t-q.t)**2;
++    if(d<25)extra=Math.max(extra,q.extra*Math.exp(-d/7));
++   }
++   const delta=Math.min(p.cap,limit-1e-5,w[p.i+1]-p.y+p.weight*extra);
++   w[p.i+1]=p.y+delta;
++  }
++  for(const p of patch)p.extra=0;
++  result=inspect(false);
++ }
++ moved=0;maxShift=0;
++ for(const p of patch){
++  const shift=w[p.i+1]-p.y;
++  if(shift>0){moved++;maxShift=Math.max(maxShift,shift)}
++ }
++ return {moved,maxShift,limit,samples:samples.length,before,initial,after:result};
+ }
+@@ -1190,3 +1245,3 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true){
+  const faceMesh=output(front,'前脸');
+- return {nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
++ return {qaLoops:{eye:outline,port:sightLoop(s)},nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
+  }catch(e){stage(JSON.stringify(log));throw e}finally{for(let a of trash.reverse())if(!a.isDeleted())a.delete()}
+diff --git a/dj054/build.py b/dj054/build.py
+index 07cbdce9273358327d140026372192c10d817009..ff94b695afa508a0cbfe75ca92b2384f84200e26 100644
+--- a/dj054/build.py
++++ b/dj054/build.py
+@@ -24,3 +24,3 @@ assert '</script' not in worker.lower()
+ assert '<button id="fullBuild">整壳</button>' in layout
+-layout=layout.replace('<button id="fullBuild">整壳</button>','<button id="fullBuild">打印</button>').replace('<h3>整壳 · 树脂试配</h3>','<h3>整壳 · STL 打印中心 V6</h3>').replace('生成整壳 STL</button>','生成并质检 STL</button>')
++layout=layout.replace('<button id="fullBuild">整壳</button>','<button id="fullBuild">打印</button>').replace('<h3>整壳 · 树脂试配</h3>','<h3>整壳 · STL 打印中心 V7</h3>').replace('生成整壳 STL</button>','生成并质检 STL</button>')
+ assert layout.count('<p id="msg4" role="status"></p>')==1
+diff --git a/dj054/closed-check.mjs b/dj054/closed-check.mjs
+index 021df88005ecce506ab908a7cc208cdded360299..30beea66c1348711a5112278d339c0c91ae7d823 100644
+--- a/dj054/closed-check.mjs
++++ b/dj054/closed-check.mjs
+@@ -56,3 +56,7 @@ for(const id of run.length?run:['1','3','2','4','5','6','smile','open']){
+    assert(after.min>before.min&&after.below<before.below);
+-   if(id==='1')assert.equal(after.below,0);
++   if(['1','flat','fangs','extreme'].includes(id))assert.equal(after.below,0);
++   if(['flat','fangs','extreme'].includes(id)){
++    assert(out.nose.initial.below>0&&after.min>=3);
++    assert(out.nose.initial.min<after.min);
++   }
+    console.log(id,JSON.stringify(out.nose));
+@@ -74,4 +78,12 @@ for(const id of run.length?run:['1','3','2','4','5','6','smile','open']){
+    if(process.env.QA_OUT && id==='1')fs.writeFileSync(path.join(process.env.QA_OUT,key+'.stl'),b);
+-   return STLAudit.inspect(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),{wall:{target:3,samples:8000,selfCheck:true}}).summary;
++   return STLAudit.inspect(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),{wall:{target:3,samples:8000,selfCheck:true,part:key,loops:out.qaLoops}}).summary;
+   });
++  for(const [key,p] of Object.entries(report.parts)){
++   if(key==='insert')continue;
++   const w=p.result.wall,regions=Object.values(w.regions);
++   assert.equal(regions.reduce((sum,r)=>sum+r.accepted,0),w.accepted);
++   assert.equal(regions.reduce((sum,r)=>sum+r.below,0),w.belowTarget);
++   assert.equal(regions.reduce((sum,r)=>sum+r.shared,0),w.thinSharedVertex);
++   console.log(id,key,JSON.stringify(w.regions));
++  }
+   const rows=Object.entries(report.parts).map(([k,p])=>[k,p.result.triangles,p.result.selfIntersection.potentialPairs,p.result.wall.median,p.result.wall.belowTarget,p.result.wall.accepted]);
+diff --git a/dj054/download-check.mjs b/dj054/download-check.mjs
+index 904f3967abdfdf4054e4c40e3dd7e56c9e18f90d..f0c0bde3631d76393f8f19ad8af6886e5bce210b 100644
+--- a/dj054/download-check.mjs
++++ b/dj054/download-check.mjs
+@@ -15,3 +15,3 @@ class WorkerMock{
+   this.worker=new NodeWorker("const {parentPort}=require('node:worker_threads');global.self={postMessage:m=>parentPort.postMessage(m)};"+code+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});
+-  this.worker.on('message',m=>this.onmessage?.({data:m}));this.worker.on('error',e=>this.onerror?.(e));this.worker.postMessage(data,[data]);
++  this.worker.on('message',m=>this.onmessage?.({data:m}));this.worker.on('error',e=>this.onerror?.(e));this.worker.postMessage(data,[data.bytes]);
+  }
+@@ -36,3 +36,3 @@ $('printQA-report').onclick();
+ const report=JSON.parse(files.get('DJ054-print-qa.json'));
+-assert.equal(report.version,5);
++assert.equal(report.version,7);
+ const nose=report.results.nose;
+@@ -51,2 +51,8 @@ for(const key of ['front','back']){
+  const wall=report.results.parts[key].result.wall;
++ const regions=Object.values(wall.regions);
++ assert.equal(regions.reduce((n,r)=>n+r.accepted,0),wall.accepted);
++ assert.equal(regions.reduce((n,r)=>n+r.below,0),wall.belowTarget);
++ assert.equal(regions.reduce((n,r)=>n+r.shared,0),wall.thinSharedVertex);
++ assert(regions.every(r=>r.accepted>0));
++ console.log(key,JSON.stringify(wall.regions));
+  assert(wall.thinSharedVertex>0&&wall.thinSharedVertex<wall.belowTarget);
+diff --git a/dj054/print-qa-ui-test.mjs b/dj054/print-qa-ui-test.mjs
+index d1bcfb50f61b845c54c91730ada94ac26a1f2b1d..7f86ccb1b072c5b834a9302723eba11be3e4f30f 100644
+--- a/dj054/print-qa-ui-test.mjs
++++ b/dj054/print-qa-ui-test.mjs
+@@ -15,3 +15,3 @@ class WorkerMock{
+   this.worker=new NodeWorker("const {parentPort}=require('node:worker_threads');global.self={postMessage:m=>parentPort.postMessage(m)};"+code+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});
+-  this.worker.on('message',m=>this.onmessage?.({data:m}));this.worker.on('error',e=>this.onerror?.(e));this.worker.postMessage(data,[data]);
++  this.worker.on('message',m=>this.onmessage?.({data:m}));this.worker.on('error',e=>this.onerror?.(e));this.worker.postMessage(data,[data.bytes]);
+  }
+diff --git a/dj054/print-qa-ui.js b/dj054/print-qa-ui.js
+index 25c0cd1575c08b33a89fc9ffe1434ab8f0bb11ca..b1f8bfe54911592e06da20452a2b54b9cdaf98a7 100644
+--- a/dj054/print-qa-ui.js
++++ b/dj054/print-qa-ui.js
+@@ -16,3 +16,3 @@ function reset(){current=null;meshOutput=null;modelState=null;report=null;zip4=n
+ function reportFor(status,result,error=''){
+- return {format:'Mogusha STL Print Preflight',version:5,createdAt:new Date().toISOString(),units:'mm',status,notice:'Geometry checks only; wall sampling is not a global minimum; no physical print or fit certification.',error:error||null,settings:{shellTarget:3,samplesPerPart:8000},results:result||null};
++ return {format:'Mogusha STL Print Preflight',version:7,createdAt:new Date().toISOString(),units:'mm',status,notice:'Geometry checks only; wall sampling is not a global minimum; no physical print or fit certification.',error:error||null,settings:{shellTarget:3,samplesPerPart:8000},results:result||null};
+ }
+@@ -29,5 +29,5 @@ function setupExports(out,s){
+ }
+-function analyze(g,key,onProgress){
++function analyze(g,key,onProgress,loops){
+  const bytes=binary(g),data=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+- const source=$('printQA-worker-source').textContent+'\nself.onmessage=e=>{try{const r=STLAudit.inspect(e.data,{wall:{target:3,samples:8000,selfCheck:true}},phase=>self.postMessage({phase}));self.postMessage({result:r.summary})}catch(err){self.postMessage({error:err.message||String(err)})}}';
++ const source=$('printQA-worker-source').textContent+'\nself.onmessage=e=>{try{const r=STLAudit.inspect(e.data.bytes,{wall:{target:3,samples:8000,selfCheck:true,part:e.data.part,loops:e.data.loops}},phase=>self.postMessage({phase}));self.postMessage({result:r.summary})}catch(err){self.postMessage({error:err.message||String(err)})}}';
+  return new Promise((resolve,reject)=>{
+@@ -40,3 +40,3 @@ function analyze(g,key,onProgress){
+    w.onerror=()=>finish(reject,Error('本地检测线程异常，可能是设备内存限制；未完成质检'));
+-   w.postMessage(data,[data]);
++   w.postMessage({bytes:data,part:key,loops:key==="front"?loops:undefined},[data]);
+   }catch(e){finish(reject,Error('无法启动本地质检线程：'+e.message))}
+@@ -63,2 +63,8 @@ function show(result){
+   else lines.push('口腔仅显示参考读数，不应用头壳 3 mm 阈值。');
++  if(p.shell&&w.regions){
++   lines.push('分区复核 · 低于目标点数 / 有效抽样点数');
++   for(const [name,r] of Object.entries(w.regions)){
++    lines.push(name+'　'+(r.accepted?r.below+' / '+r.accepted+'　共顶点低读数 '+r.shared:'无有效样本'));
++   }
++  }
+   if(p.shell&&w.thinSharedVertex)lines.push('低读数中有 '+w.thinSharedVertex+' 点命中共顶点面，可能受边缘影响，已保留警告。');
+@@ -89,3 +95,3 @@ $('run4').onclick=async()=>{
+   msg.textContent='开始独立几何预检…';await next();
+-  const result=await PrintPreflight.run(K,out,analyze,phase=>{msg.textContent=phase});
++  const result=await PrintPreflight.run(K,out,(g,key,progress)=>analyze(g,key,progress,out.qaLoops),phase=>{msg.textContent=phase});
+   const groove=(out.log||[]).filter(r=>r[0].startsWith('浅嘴线 '));
+@@ -101,2 +107,3 @@ $('run4').onclick=async()=>{
+    row('鼻部内壁补厚',[
++    ...(result.nose.initial?['沿嘴缘复查后，低于目标的点数从 '+result.nose.initial.below+' 变为 '+after.below+'。']:[]),
+     '开孔前局部抽样 '+samples+' 点 · 最小间距 '+fmt(before.min)+' → '+fmt(after.min)+' mm',
+diff --git a/dj054/print-wall.js b/dj054/print-wall.js
+index db9a9b98c4636c0a5e788453260fdc784ae97172..74b671eb2b2dd8a5b68b4cb296ad76a6566a4305 100644
+--- a/dj054/print-wall.js
++++ b/dj054/print-wall.js
+@@ -3,2 +3,42 @@
+ 'use strict';
++// Classify the origin of each accepted ray on the exported DJ054 mesh.
++// This is a location hint. Aperture edges can yield short, oblique hits.
++function regionCounter(part,loops){
++ if(part!=='front'&&part!=='back')return null;
++ const rows={};
++ for(const name of part==='front'?['眼眶附近','视窗附近','鼻下及口周','其余前脸']:['通风孔附近','颈口附近','其余后壳'])
++  rows[name]={accepted:0,below:0,shared:0,minimum:null,position:null};
++ function near(loop,x,t){
++  if(!loop?.length)return false;
++  let a=loop[loop.length-1];
++  for(const b of loop){
++   const u=b[0]-a[0],v=b[1]-a[1],dx=x-a[0],dt=t-a[1];
++   const k=Math.max(0,Math.min(1,(dx*u+dt*v)/(u*u+v*v||1)));
++   if((dx-k*u)**2+(dt-k*v)**2<=25)return true;
++   a=b;
++  }
++  return false;
++ }
++ function locate([X,y,z]){
++  const x=Math.abs(X),t=-z;
++  if(part==='back'){
++   const col=Math.round(x/32),row=Math.round((z+60)/35);
++   if(y>=68&&col<=2&&row>=0&&row<=4&&!(col===2&&row===4)&&
++      (x-32*col)**2+(z+60-35*row)**2<=13**2)return '通风孔附近';
++   if(z<=-65&&Math.abs(Math.hypot(x/79,(y-36)/85)-1)<.09)return '颈口附近';
++   return '其余后壳';
++  }
++  if(y<-17&&near(loops?.eye,x,t))return '眼眶附近';
++  if(y<-35&&near(loops?.port,x,t))return '视窗附近';
++  if(y<-60&&x<=30&&t>=65&&t<=138)return '鼻下及口周';
++  return '其余前脸';
++ }
++ function count(pt,distance,below,shared){
++  const r=rows[locate(pt)];
++  r.accepted++;
++  if(below){r.below++;if(shared)r.shared++}
++  if(r.minimum===null||distance<r.minimum){r.minimum=distance;r.position=pt}
++ }
++ return {rows,count};
++}
+ function measure(vertices,faces,valid,lo,hi,options,progress){
+@@ -59,2 +99,3 @@ function measure(vertices,faces,valid,lo,hi,options,progress){
+  // Stratified area sampling. Seeded barycentric positions avoid bias toward triangle centroids, including on coarse meshes.
++ const regions=regionCounter(options.part,options.loops);
+  const values=[],thin=[],invalid={noHit:0,obliqueOrWrongDirection:0};
+@@ -77,3 +118,6 @@ function measure(vertices,faces,valid,lo,hi,options,progress){
+    if(alignment<.5)invalid.obliqueOrWrongDirection++;
+-   else {values.push(h.distance);if(Math.abs(h.distance-target)<=comparisonTolerance)nearTarget++;else if(h.distance<target-comparisonTolerance){
++   else {
++    const low=h.distance<target-comparisonTolerance;
++    regions?.count(p,h.distance,low,low&&sharesVertex(face,h.hit));
++    values.push(h.distance);if(Math.abs(h.distance-target)<=comparisonTolerance)nearTarget++;else if(h.distance<target-comparisonTolerance){
+     below++;
+@@ -90,3 +134,3 @@ function measure(vertices,faces,valid,lo,hi,options,progress){
+  if(options.selfCheck){progress('检测非相邻三角面交叠',.98);selfIntersection=globalThis.PrintIntersection.scan(vertices,faces,bounds,order,nodes,eps,progress,options.pairLimit||20000000)}
+- return {selfIntersection,method:'面积分层抽样，沿面片内向法线到最近交点；对面法线相对射线夹角 <= 60°，非全局最小壁厚',target,requested,accepted:values.length,rejected:requested-values.length,invalid,belowTarget:below,thinSharedVertex,nearTarget,comparisonTolerance,minimumSample:quantile(0),p05:quantile(.05),median:quantile(.5),p95:quantile(.95),maximumSample:quantile(1),epsilon:eps,thinSamples:thin.slice(0,160),markerLimit:160};
++ return {regions:regions?.rows,selfIntersection,method:'面积分层抽样，沿面片内向法线到最近交点；对面法线相对射线夹角 <= 60°，非全局最小壁厚',target,requested,accepted:values.length,rejected:requested-values.length,invalid,belowTarget:below,thinSharedVertex,nearTarget,comparisonTolerance,minimumSample:quantile(0),p05:quantile(.05),median:quantile(.5),p95:quantile(.95),maximumSample:quantile(1),epsilon:eps,thinSamples:thin.slice(0,160),markerLimit:160};
+ }
