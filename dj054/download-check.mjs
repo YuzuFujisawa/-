@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 import {Worker as NodeWorker} from 'node:worker_threads';
 import {createRequire} from 'node:module';
-const html=fs.readFileSync(new URL('../V9-Preview.html',import.meta.url),'utf8'),source=html.match(/<script id="printQA-worker-source" type="text\/plain">([\s\S]*?)<\/script>/)[1];
+const html=fs.readFileSync(new URL('../V9.1-Preview.html',import.meta.url),'utf8'),source=html.match(/<script id="printQA-worker-source" type="text\/plain">([\s\S]*?)<\/script>/)[1];
 const elems=new Map();
 class El{constructor(){this.hidden=false;this.checked=false;this.disabled=false;this.textContent='';this.children=[]}append(...a){this.children.push(...a)}replaceChildren(...a){this.children=a}querySelectorAll(){return ['run4','get4','printQA-ack','printQA-report','exit4'].map($)}}
 function $(id){if(!elems.has(id))elems.set(id,new El());return elems.get(id)}
@@ -29,12 +29,14 @@ const model=new Function('D','fflate','THREE',code)(D,fflate,THREE);
 const files=new Map();
 const ctx={...model,$,document:{createElement:()=>new El()},Blob,URL:URLMock,Worker:WorkerMock,setTimeout,clearTimeout,working4:false,zip4:null,clear4(){ctx.zip4=null;$('get4').hidden=true},see4(){},state:model.empty(),updateMesh(){},download:(name,data)=>files.set(name,data)};
 vm.runInNewContext(scripts[7]+'\n'+scripts[8],ctx);
-$('printQA-smooth').checked=true;$('printQA-nose').checked=true;
+$('printQA-chin').checked=true;$('printQA-smooth').checked=true;$('printQA-nose').checked=true;
 await $('run4').onclick();
 console.log($('msg4').textContent);
 $('printQA-report').onclick();
 const report=JSON.parse(files.get('DJ054-print-qa.json'));
 assert.equal(report.version,9);
+assert.equal(report.build,'9.1');
+assert(report.results.chin.moved>0&&report.results.chin.maxShift<=3.1);
 const nose=report.results.nose;
 assert(nose.maxShift>0&&nose.maxShift<=.90);
 assert(nose.before.min<3&&nose.after.min>=3&&nose.after.below===0);

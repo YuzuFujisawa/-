@@ -14,7 +14,7 @@ function syncExports(){
 const fmt=(n,d=3)=>Number.isFinite(n)?n.toFixed(d):'—';
 function reset(){current=null;meshOutput=null;modelState=null;report=null;zip4=null;panel.hidden=true;summary.textContent='';list.replaceChildren();exportsBox.replaceChildren();ack.checked=false;ackRow.hidden=true;syncExports();}
 function reportFor(status,result,error=''){
- return {format:'Mogusha STL Print Preflight',version:9,createdAt:new Date().toISOString(),units:'mm',status,notice:'Geometry checks only; wall sampling is not a global minimum; no physical print or fit certification.',error:error||null,settings:{shellTarget:3,samplesPerPart:8000},results:result||null};
+ return {format:'Mogusha STL Print Preflight',version:9,build:'9.1',createdAt:new Date().toISOString(),units:'mm',status,notice:'Geometry checks only; wall sampling is not a global minimum; no physical print or fit certification.',error:error||null,settings:{shellTarget:3,samplesPerPart:8000},results:result||null};
 }
 function setupExports(out,s){
  meshOutput=out;modelState=s;exportsBox.replaceChildren();
@@ -62,9 +62,9 @@ function show(result){
   if(p.shell)lines.push('低于 3 mm 目标 '+w.belowTarget+' 点 · 数值临界 '+w.nearTarget+' 点 · 未接受 '+w.rejected+' 点');
   else lines.push('口腔仅显示参考读数，不应用头壳 3 mm 阈值。');
   if(p.shell&&w.regions){
-   lines.push('分区复核 · 低于目标点数 / 有效抽样点数');
+   lines.push('分区复核 · 低于目标 / 有效抽样。近正对指两面法线反向偏差约 18° 以内，其余低读数仍需检查。');
    for(const [name,r] of Object.entries(w.regions)){
-    lines.push(name+'　'+(r.accepted?r.below+' / '+r.accepted+'　共顶点低读数 '+r.shared:'无有效样本'));
+    lines.push(name+'　'+(r.accepted?r.below+' / '+r.accepted+'　近正对 '+r.opposing+'　共顶点 '+r.shared:'无有效样本'));
    }
   }
   if(p.shell&&w.thinSharedVertex)lines.push('低读数中有 '+w.thinSharedVertex+' 点命中共顶点面，可能受边缘影响，已保留警告。');
@@ -75,7 +75,7 @@ function show(result){
  row('实体装配',result.assembly.pairs.map(p=>PrintPreflight.LABELS[p.a]+' / '+PrintPreflight.LABELS[p.b]+' · '+(p.ok?'未发现超阈值实体干涉':'实体干涉或计算异常')+' · '+fmt(p.volume,6)+' mm³'),result.assembly.ok?'good':'bad');
 }
 const originalSee4=see4;see4=function(){reset();return originalSee4()};
-$('printQA-nose').onchange=$('printQA-smooth').onchange=()=>{reset();clear4();$('msg4').textContent='打印设置已改变，请重新生成并质检 STL。'};
+$('printQA-chin').onchange=$('printQA-nose').onchange=$('printQA-smooth').onchange=()=>{reset();clear4();$('msg4').textContent='打印设置已改变，请重新生成并质检 STL。'};
 ack.onchange=syncExports;
 reportButton.onclick=()=>{if(working4||!report)return;try{download('DJ054-print-qa.json',JSON.stringify(report,null,2))}catch(e){$('msg4').textContent='报告保存失败 · '+(e.message||String(e))}};
 $('get4').onclick=()=>{
@@ -91,19 +91,28 @@ $('run4').onclick=async()=>{
   let K=await solidKernel04(),s=clean(state);updateMesh(s);
   msg.textContent='生成真实前后壳 · 请保持页面打开…';await next();
   // Existing original strict model validation remains intact.
-  const out=headBuild(K,s,()=>{},$('printQA-smooth').checked,$('printQA-nose').checked);
+  const out=headBuild(K,s,()=>{},$('printQA-smooth').checked,$('printQA-nose').checked,$('printQA-chin').checked);
   msg.textContent='开始独立几何预检…';await next();
   const result=await PrintPreflight.run(K,out,(g,key,progress)=>analyze(g,key,progress,out.qaLoops),phase=>{msg.textContent=phase});
   const groove=(out.log||[]).filter(r=>r[0].startsWith('浅嘴线 '));
   result.grooveSegments=groove.map(r=>Number(r[0].split(' ')[1]));
   result.smoothing=out.smoothing||null;
   result.nose=out.nose||null;
+  result.chin=out.chin||null;
   result.eyeWeld=out.eyeWeld||null;
   result.viewport=out.viewport||null;
   if(result.nose?.after.below)result.warning=true;
   show(result);
   if(result.viewport){const v=result.viewport;row('眉部视窗',[v.style==='B'?'B 型平底圆弧 · 内侧扩口 '+fmt(v.flare,2)+' mm/边':'旧草稿椭圆直通孔','中心间距 '+fmt(v.params[0],1)+' mm · 含扩口投影净距 '+fmt(v.projectedGap,2)+' mm','投影净距不是实际视野或全局壁厚，仍需试配。'],'good')}
   if(result.eyeWeld)row('眼眶微小边修复',['已合并一条极短边，位移 '+fmt(result.eyeWeld.shift,7)+' mm。已对修复后的网格重新预检。'],'warn');
+  if(result.chin){
+   const c=result.chin;
+   row('下巴内壁与口腔台阶',[
+    '下巴内壁最大位移 '+fmt(c.maxShift)+' mm，前后方向最大分量 '+fmt(c.maxY)+' mm。',
+    ...(c.rimWidth?['台阶外圈设计宽 '+fmt(c.rimWidth,2)+' mm，实际厚度以截面为准。']:[]),
+    '补厚会减少局部净空，请核对佩戴与内衬。'
+   ],'warn');
+  }else row('下巴补厚已关闭',['沿用 V9 下巴内壁与原台阶，请复核下颌薄壁。'],'warn');
   if(result.nose){
    const {before,after,maxShift,samples}=result.nose;
    row('鼻部内壁补厚',[

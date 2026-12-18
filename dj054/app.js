@@ -149,11 +149,11 @@ function solid(F){const v=[],f=[],ids=new Map(),edges=[new Map(),new Map()],cols
 // Connected test prints. Strip seams use the exact same samples at x=±a.
 // A mount. Front view uses (x,t), t=-Z. Insertion from +Y to -Y.
 // Positive distance from the aperture is defined in the FRONT projection.
-function adhesiveSet(s,quick=false,onlyDish=false){
+function adhesiveSet(s,quick=false,onlyDish=false,wideRim=false){
  const m=spec(s),F=field(s);F.unsafe=false;
  if(!m.op)return shutPanel(s,quick);
  const {a,h,cy,bend,r,clear,depth}=m,N=quick?112:224,A=a+2.1,H=h+2.1,B=bend*(A/a)**2;
- const land=4.4,inner=land+clear,outer=inner+1.9,seat=5.35,flange=5.50,lip=6.95;
+ const land=4.4,inner=land+clear,outer=inner+(wideRim?3.25:1.9),seat=5.35,flange=5.50,lip=6.95;
  const cs=Array.from({length:N},(_,i)=>{let t=2*Math.PI*i/N,u=-Math.cos(t),v=-Math.sin(t),xt=-A*v,tt=H*u+2*B*u*v,L=Math.hypot(xt,tt);return {u,v,nx:tt/L,nt:-xt/L}});
  // Inward rings use a warped disc. Outward rings use the unit normal of the mating perimeter.
  const curve=(i,d,radius=1)=>{let {u,v,nx,nt}=cs[i],x,t;
@@ -1249,7 +1249,48 @@ function weldEye05(g,outline){
  vertices.set(v.subarray(0,drop*3));vertices.set(v.subarray(drop*3+3),drop*3);
  return {mesh:{v:vertices,f:Uint32Array.from(faces,id=>id>drop?id-1:id)},shift};
 }
-function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true){
+// V9.1. A fixed +Y offset loses normal thickness where the chin turns down.
+// Restore the normal component on the lower face, preserving the original
+// tangential offset and limiting material near the oral insert.
+function chinWall91(w,v,nrm,s){
+ const m=spec(s), F=m.op?field(s):null, smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+ let moved=0,maxShift=0,maxY=0,limited=0;
+ for(let i=0;i<v.length;i+=3){
+  const x=v[i],y=v[i+1],t=-v[i+2];
+  if(Math.abs(x)>=54||y>=-62||t<=88||t>=144)continue;
+  const nx=-nrm[i],ny=-nrm[i+1],nz=-nrm[i+2];
+  const support=(w[i]-x)*nx+(w[i+1]-y)*ny+(w[i+2]+t)*nz;
+  const margin=Math.min((54-Math.abs(x))/3,(-62-y)/3,(144-t)/3,(t-88)/3);
+  // Preserve the V7 nasal zone and start the taper outside its footprint.
+  const noseMask=smooth(Math.max((Math.abs(x)-18)/4,(t-107)/4));
+  const deficit=3.15-support;
+  const groove=m.op?0:.40*smooth((m.a+5-Math.abs(x))/5)*smooth((6-Math.abs(t-m.line(x)))/3);
+  const curve=.30*smooth(deficit/.70);
+  let d=Math.min(3.10,Math.max(0,deficit+curve+groove))*smooth(margin)*noseMask;
+  if(d<1e-5)continue;
+  if(m.op&&Math.abs(x)<m.a+16&&Math.abs(t-m.cy)<m.h+Math.abs(m.bend)*2+16){
+   // Limit against the same height field as the insert. Follow the actual
+   // normal path, since X and Z both change near the chin.
+   const safe=step=>{
+    const X=w[i]+nx*step,T=-w[i+2]-nz*step;
+    const r=Math.hypot(Math.max(0,Math.abs(X)-m.a-2.1),Math.max(0,Math.abs(T-m.cy)-m.h-2.1-Math.abs(m.bend)*1.6));
+    if(r>=10)return true;
+    if(X<=-46||X>=46||T<88||T>=150)return false;
+    return w[i+1]+ny*step<=F(X,T)+4.55+3.2*smooth((r-6)/4);
+   };
+   if(!safe(d)){
+    let lo=0,hi=d;
+    for(let k=0;k<10;k++){const mid=(lo+hi)/2;if(safe(mid))lo=mid;else hi=mid}
+    d=lo;limited++;
+   }
+  }
+  if(d<=1e-5)continue;
+  w[i]+=nx*d;w[i+1]+=ny*d;w[i+2]+=nz*d;
+  moved++;maxShift=Math.max(maxShift,d);maxY=Math.max(maxY,Math.abs(ny*d));
+ }
+ return {moved,maxShift,maxY,limited,rimWidth:m.op?3.25:null};
+}
+function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true,lower=reinforce){
  const M=K.Manifold,trash=[],keep=g=>{trash.push(g);return g},log=[];
  function verify(g,name){const status=g.status();if(status!=='NoError'||g.isEmpty())throw Error(name+' '+status);log.push([name,g.numTri(),g.genus(),Math.round(g.volume())]);return g}
  const mesh=(v,f)=>keep(new M(new K.Mesh({numProp:3,vertProperties:new Float32Array(v),triVerts:new Uint32Array(f)})));
@@ -1278,6 +1319,7 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true){
  for(let i=0;i<v.length;i+=3){let blend=Math.max(0,Math.min(1,(54-Math.abs(v[i]))/14,(-v[i+2]-88)/12,(144+v[i+2])/12,(-v[i+1]-62)/11));blend*=blend*(3-2*blend);for(let j=0;j<3;j++)w[i+j]=v[i+j]-3.15*nrm[i+j]*(1-blend)+(j===1?3.38*blend:0)}
  const refined=smooth?refineFace04(v,s):null;
  const nose=reinforce?noseWall05(w,refined||{v,f:body},s):null;
+ const chin=lower?chinWall91(w,v,nrm,s):null;
  let outer=refined?mesh(refined.v,refined.f):mesh(v,body),inner=mesh(w,body);verify(outer,'外表面');verify(inner,'内表面');let neck=cut(circle(0,36,79,85,144),2,-210,-71);let shell=verify(sub(sub(outer,inner),neck),'壳体');
  stage('前后分壳');function seam(d){let poly=[[-214,-208]];for(let z=-208;z<=208;z+=4){let t=22.42-.925*z;poly.push([(t+38.1-Math.sqrt((t-38.1)**2+102))*.5+d,z])}poly.push([-214,208]);return cut(poly,0,-180,180)}
  let front=verify(both(shell,seam(-.24)),'前脸'),back=verify(sub(shell,seam(.24)),'后壳');
@@ -1289,7 +1331,7 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true){
  const g=portTool(s,side,refined||{v,f:body},w);audit(g);const tool=verify(mesh(g.v,g.f),'圆滑扩口刀具');
  log.push(['视窗投影深度',g.depthMin,g.depthMax]);
  front=verify(sub(front,tool),'视窗');if(front.genus()!==old+2)throw Error('视窗与眼眶重合')}
- stage('合并口部结构');let p=fusedArch(K,s,makeParts(s)),m=p.m,F=field(s),ins=null;
+ stage('合并口部结构');let p=fusedArch(K,s,adhesiveSet(s,false,false,lower)),m=p.m,F=field(s),ins=null;
  if(p.unsafe)throw Error('嘴周超出可用区域');
  if(m.op){let old=front.genus();const bore=lipTool(m,F);audit(bore);front=verify(sub(front,mesh(bore.v,bore.f)),'圆角嘴洞');if(front.genus()!==old+1)throw Error('嘴洞异常');
  let step=verify(mesh(p.socket.v,p.socket.f),'随形台阶');
@@ -1328,7 +1370,7 @@ function headBuild(K,s,stage=()=>{},smooth=true,reinforce=true){
  front=verify(sub(front,slot(-13)),'前穿带孔');back=verify(sub(back,slot(13)),'后穿带孔')}
  stage('三件装配检查');checkGap(front,back,'前后壳');if(ins)checkGap(ins,back,'口腔与后壳');
  const faceMesh=output(front,'前脸');
- return {qaLoops:{eye:outline,port:sightLoop(s)},viewport:{style:s.portStyle,params:s.port.slice(),flare:portFlare(s),projectedGap:portGap(s).mm},nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
+ return {chin,qaLoops:{eye:outline,port:sightLoop(s)},viewport:{style:s.portStyle,params:s.port.slice(),flare:portFlare(s),projectedGap:portGap(s).mm},nose,smoothing:refined?.stats||null,front:faceMesh,eyeWeld,back:output(back,'后壳'),insert:ins?p.bowl:null,log};
  }catch(e){stage(JSON.stringify(log));throw e}finally{for(let a of trash.reverse())if(!a.isDeleted())a.delete()}
 }
 

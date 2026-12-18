@@ -63,7 +63,11 @@ if(process.argv[4]==='legacy'){Object.assign(s,model.clean({...initial,portStyle
 if(process.argv[4]==='flat'){s.mouth=[34,96,46,0,66,16,30];s.oral=4}
 model.pos.set(model.base);for(let j=0;j<4;j++)for(let a=0;a<model.L;a++)model.pos[a]+=face[j]*.00001*model.keys[j*model.L+a];
 console.log('gap',model.portGap(s).mm);
-const out=model.headBuild(K,s,console.log);
+const lower=process.env.QA_V9!=='1';
+const out=model.headBuild(K,s,console.log,true,true,lower);
+if(lower)assert(out.chin.moved>0&&out.chin.maxShift<=3.1);
+else assert.equal(out.chin,null);
+console.log('chin',JSON.stringify(out.chin));
 console.log('nose',JSON.stringify(out.nose));
 console.log('windows',out.log.filter(x=>x[0].includes('视窗')));
 const prefix=process.argv.slice(2).join('-');

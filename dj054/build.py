@@ -26,11 +26,11 @@ if preview:
     app=app.replace("const autosave='dj053:arch:1'", "const autosave='mogusha:v9-preview:1'")
     app=re.sub(r"localStorage.getItem\(autosave\)(?:\|\|localStorage.getItem\('[^']+'\))+", "localStorage.getItem(autosave)", app, count=1)
     assert "localStorage.getItem('dj051:teeth:1')" not in app
-    layout=layout.replace('<small>DJ 05.4+</small>','<small>V9 整合试验</small>')
+    layout=layout.replace('<small>DJ 05.4+</small>','<small>V9.1 薄壁试验</small>')
     assert "const autosave='mogusha:v9-preview:1'" in app
 assert '</script' not in worker.lower()
 assert '<button id="fullBuild">整壳</button>' in layout
-layout=layout.replace('<button id="fullBuild">整壳</button>','<button id="fullBuild">打印</button>').replace('<h3>整壳 · 树脂试配</h3>','<h3>整壳 · STL 打印中心 V9</h3>').replace('生成整壳 STL</button>','生成并质检 STL</button>')
+layout=layout.replace('<button id="fullBuild">整壳</button>','<button id="fullBuild">打印</button>').replace('<h3>整壳 · 树脂试配</h3>','<h3>整壳 · STL 打印中心 V9.1</h3>').replace('生成整壳 STL</button>','生成并质检 STL</button>')
 assert layout.count('<p id="msg4" role="status"></p>')==1
 layout=layout.replace('<p id="msg4" role="status"></p>','<p id="msg4" role="status"></p>'+qa_panel).replace('</style>','</style>\n<style id="print-qa-style">'+qa_css+'</style>',1)
 # Defer executable scripts until the status card has had an opportunity to paint.
@@ -57,5 +57,5 @@ def inert(id,code):
 page=layout+inert('studio-app',app)+inert('studio-ui-script',ui)+inert('printQA-worker-source',worker)+inert('studio-print-core',qa_core)+inert('studio-print-ui',qa_ui)+inert('studio-wasm',wasm.group(1))+'</body></html>'
 assert '<title>蘑菇莎捏脸屋' in page
 assert "连续平齿排 · 宽" in app and 'toothGauge' in app and '连续平齿' in app
-out=root/'V9-Preview.html';tmp=out.with_suffix('.next');tmp.write_text(page);tmp.replace(out)
+out=root/'V9.1-Preview.html';tmp=out.with_suffix('.next');tmp.write_text(page);tmp.replace(out)
 print(f'Built {out.name}: {out.stat().st_size} bytes')

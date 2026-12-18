@@ -7,7 +7,7 @@ function regionCounter(part,loops){
  if(part!=='front'&&part!=='back')return null;
  const rows={};
  for(const name of part==='front'?['眼眶附近','视窗附近','鼻下及口周','其余前脸']:['通风孔附近','颈口附近','其余后壳'])
-  rows[name]={accepted:0,below:0,shared:0,minimum:null,position:null};
+  rows[name]={accepted:0,below:0,opposing:0,shared:0,minimum:null,position:null};
  function near(loop,x,t){
   if(!loop?.length)return false;
   let a=loop[loop.length-1];
@@ -33,10 +33,10 @@ function regionCounter(part,loops){
   if(y<-60&&x<=30&&t>=65&&t<=138)return '鼻下及口周';
   return '其余前脸';
  }
- function count(pt,distance,below,shared){
+ function count(pt,distance,below,shared,alignment){
   const r=rows[locate(pt)];
   r.accepted++;
-  if(below){r.below++;if(shared)r.shared++}
+  if(below){r.below++;if(alignment>=.95)r.opposing++;if(shared)r.shared++}
   if(r.minimum===null||distance<r.minimum){r.minimum=distance;r.position=pt}
  }
  return {rows,count};
@@ -118,12 +118,12 @@ function measure(vertices,faces,valid,lo,hi,options,progress){
    if(alignment<.5)invalid.obliqueOrWrongDirection++;
    else {
     const low=h.distance<target-comparisonTolerance;
-    regions?.count(p,h.distance,low,low&&sharesVertex(face,h.hit));
+    regions?.count(p,h.distance,low,low&&sharesVertex(face,h.hit),alignment);
     values.push(h.distance);if(Math.abs(h.distance-target)<=comparisonTolerance)nearTarget++;else if(h.distance<target-comparisonTolerance){
     below++;
     const sharedVertex=sharesVertex(face,h.hit);
     if(sharedVertex)thinSharedVertex++;
-    thin.push({position:p,distance:h.distance,sourceFace:face,targetFace:h.hit,sharedVertex});
+    thin.push({position:p,distance:h.distance,sourceFace:face,targetFace:h.hit,alignment,sharedVertex});
    }}
   }
   if((j&127)===0)progress('沿真实三角面法线抽样壁厚',.83+.15*j/requested);
