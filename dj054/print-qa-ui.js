@@ -75,7 +75,7 @@ function show(result){
  row('实体装配',result.assembly.pairs.map(p=>PrintPreflight.LABELS[p.a]+' / '+PrintPreflight.LABELS[p.b]+' · '+(p.ok?'未发现超阈值实体干涉':'实体干涉或计算异常')+' · '+fmt(p.volume,6)+' mm³'),result.assembly.ok?'good':'bad');
 }
 const originalSee4=see4;see4=function(){reset();return originalSee4()};
-$('printQA-insert').onchange=$('printQA-chin').onchange=$('printQA-nose').onchange=$('printQA-smooth').onchange=()=>{reset();clear4();$('msg4').textContent='打印设置已改变，请重新生成并质检 STL。'};
+$('printQA-insert').onchange=$('printQA-chin').onchange=$('printQA-nose').onchange=$('printQA-smooth').onchange=()=>{if($('run4').disabled){see4();return}reset();clear4();$('msg4').textContent='打印设置已改变，请重新生成并质检 STL。'};
 ack.onchange=syncExports;
 reportButton.onclick=()=>{if(working4||!report)return;try{download('DJ054-print-qa.json',JSON.stringify(report,null,2))}catch(e){$('msg4').textContent='报告保存失败 · '+(e.message||String(e))}};
 $('get4').onclick=()=>{
@@ -84,7 +84,7 @@ $('get4').onclick=()=>{
  catch(e){zip4=null;$('msg4').textContent='ZIP 保存失败 · 可尝试分别保存 STL：'+(e.message||String(e)).slice(0,100)}
 };
 $('run4').onclick=async()=>{
- if(working4)return;working4=true;clear4();reset();const msg=$('msg4'),controls=[...$('whole').querySelectorAll('button,input')];controls.forEach(e=>e.disabled=true);
+ if(working4||$('run4').disabled)return;working4=true;clear4();reset();const msg=$('msg4'),controls=[...$('whole').querySelectorAll('button,input')];controls.forEach(e=>e.disabled=true);
  let success=false;
  try{
   const next=()=>new Promise(r=>setTimeout(r,25));msg.textContent='加载离线运算库…';await next();
@@ -139,6 +139,9 @@ $('run4').onclick=async()=>{
   msg.textContent=result.warning?'壁厚抽样存在待复核读数；确认后可保存几何试件。':'几何预检完成 · 仍需切片及实际试配';
   success=true;
  }catch(e){zip4=null;meshOutput=null;report=reportFor('incomplete',current,e.message||String(e));$('get4').hidden=true;msg.textContent='生成或预检中止 · '+(e.message||String(e)).slice(0,180);if(!current){summary.textContent='未完成质检，不提供合格结论。';summary.className='printQA-bad';panel.hidden=false;}}
- finally{working4=false;controls.forEach(e=>e.disabled=false);if(!success)meshOutput=null;syncExports()}
+ finally{working4=false;controls.forEach(e=>e.disabled=false);if(!success)meshOutput=null;syncExports();
+  // Avoid leaving a phone scrolled past the verdict when the report grows.
+  if($('whole').open)msg.scrollIntoView({block:'start'});
+ }
 };
 })();

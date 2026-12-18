@@ -95,7 +95,7 @@ const test=(code)=>vm.runInContext(code,ctx);
 const $=id=>document.getElementById(id);
 assert(context.studioBoot.ready,$('studioBootMessage').textContent);
 assert.equal(test('eyeMode'),2);assert.equal($('tabs').children.length,4);assert.equal($('eyeModes').children.length,3);
-assert(!$('eyePort').hidden);assert.equal($('portEdit').children.length,5);
+assert($('presets').hidden);assert(!$('eyePort').hidden);assert.equal($('portEdit').children.length,5);
 assert.equal($('winRanges').children.length,5);
 const first=test('state.port[0]');$('sight0').value=first+1;$('sight0').oninput();$('sight0').onchange();flush();
 assert.equal(test('state.port[0]'),first+1);
@@ -117,6 +117,15 @@ if(test('portGap(state).mm')>=3){
  test('for(let d=50;d<=80;d+=2){state.port=[d,39,39,12,0];if(portGap(state).mm<3)break}see4()')
 }
 assert(test('portGap(state).mm')<3);assert($('run4').disabled);
+const gapWarning=$('msg4').textContent;
+assert.match(gapWarning,/重叠|小于 3/);
+for(const name of ['chin','insert','smooth','nose']){
+ const option=$('printQA-'+name);
+ option.checked=!option.checked;option.onchange();
+ assert.equal($('msg4').textContent,gapWarning);assert($('run4').disabled);
+ assert($('get4').hidden&&$('printQA-report').hidden);
+ option.checked=!option.checked;option.onchange();
+}
 $('reset4').onclick();flush();assert(!$('run4').disabled);
 $('exit4').onclick();assert(!$('whole').open);
 $('eyeModes').children[1].onclick();flush();assert(!$('detail').hidden&&$('eyePort').hidden);

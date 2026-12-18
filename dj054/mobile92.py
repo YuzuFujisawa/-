@@ -26,6 +26,7 @@ def apply_mobile(page,root):
     css=(root/'V9.1-UI.css').read_text()
     css=css.replace('#whole #printQA-chin-fit {','#whole #printQA-chin-fit,#whole #printQA-insert-fit {')
     css=css.replace('#whole #printQA-ack {','#whole #printQA-ack,#whole #printQA-insert {')
+    css+='\n'+(root/'dj054'/'v92-mobile.css').read_text()
     page=''.join(blocks)
     # Last style wins over the fixed-height rules embedded in the layout.
     i=page.index('</style><body>')

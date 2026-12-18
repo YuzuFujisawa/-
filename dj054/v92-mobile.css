@@ -1,0 +1,27 @@
+/* Keep controls clear of a landscape notch and the home indicator. */
+main {
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+}
+header strong { flex-shrink:1; }
+header button { flex-shrink:0; }
+#panel { scroll-padding-top:72px; }
+#whole #printQA-list, #whole #printQA-exports { grid-template-columns:minmax(0,1fr); }
+#whole #printQA-exports button, #whole #printQA-report {
+  margin-inline:0; white-space:normal; overflow-wrap:anywhere;
+}
+#whole #run4, #whole #get4, #whole #reset4 {
+  display:block; width:100%; margin:8px 0; white-space:normal;
+}
+#whole #msg4 { scroll-margin-block:12px; overflow-wrap:anywhere; }
+#modal #title, #modal #code { font-size:16px; }
+@media (orientation:landscape) {
+  main { padding-bottom:env(safe-area-inset-bottom,0px); }
+  #viewport .float button { padding-inline:6px; min-height:44px; }
+  #viewport .views button { padding-inline:5px; }
+}
+@media (orientation:landscape) and (min-width:640px) and (max-width:760px) {
+  #panel { width:48%; padding-inline:10px; }
+  #viewport .float button { font-size:11px; padding-inline:4px; }
+  header .history span, header small { display:none; }
+}
