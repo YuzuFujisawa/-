@@ -174,11 +174,11 @@ dialog #windows { margin:10px 0 4px; }
 #panel #portEdit .step{flex:0 0 29px}
 #panel #portEdit button{min-height:34px}
 
-</style><body><main><header><svg viewBox="0 0 32 30" width="30" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 16Q15 0 30 15Q17 29 2 16Z"/><circle cx="16" cy="15" r="5.8"/><path d="M23 2v7m-3.5-3.5h7"/></svg><strong>蘑菇莎捏脸屋</strong><small>V8 视窗试验</small><div class="push"></div><button class="history" id="undo" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6 M4 11h10q7 0 7 8"/></svg><span>撤销</span></button><button class="history" id="redo" aria-label="重做" title="重做"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6 M20 11H10q-7 0-7 8"/></svg><span>重做</span></button><button id="fullBuild">打印</button><button class="primary" id="save">存档</button></header><div class="layout"><section id="viewport"><canvas id="cv"></canvas><canvas hidden id="section51"></canvas><div class="float mode" id="faceMode"><button id="mark">实色</button><button id="show">隐藏眼型</button></div><div class="float comp"><button id="compare">按住对比</button></div><div id="mountHint" hidden></div><div id="note" hidden></div><div id="studioBoot" role="status" aria-live="polite"><p id="studioBootMessage">正在准备母模…</p><p id="studioBootHelp">如一直没有 3D 画面，请使用 Safari 或 Chrome 完整打开网页。</p><button type="button" id="studioBootRetry" hidden>重新载入</button></div><div class="float views" id="views"><button>正面</button><button>斜侧</button><button>侧面</button><button>近看</button><button>拆件</button></div></section>
+</style><body><main><header><svg viewBox="0 0 32 30" width="30" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 16Q15 0 30 15Q17 29 2 16Z"/><circle cx="16" cy="15" r="5.8"/><path d="M23 2v7m-3.5-3.5h7"/></svg><strong>蘑菇莎捏脸屋</strong><small>V8 视窗试验</small><div class="push"></div><button class="history" id="undo" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 3 11l6 6 M4 11h10q7 0 7 8"/></svg><span>撤销</span></button><button class="history" id="redo" aria-label="重做" title="重做"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6 M20 11H10q-7 0-7 8"/></svg><span>重做</span></button><button id="fullBuild">打印</button><button class="primary" id="save">存档</button></header><div class="layout"><section id="viewport"><canvas id="cv"></canvas><canvas hidden id="section51"></canvas><div class="float mode" id="faceMode"><button id="mark">实色</button><button id="show">隐藏眼型与视窗</button></div><div class="float comp"><button id="compare">按住对比</button></div><div id="mountHint" hidden></div><div id="note" hidden></div><div id="studioBoot" role="status" aria-live="polite"><p id="studioBootMessage">正在准备母模…</p><p id="studioBootHelp">如一直没有 3D 画面，请使用 Safari 或 Chrome 完整打开网页。</p><button type="button" id="studioBootRetry" hidden>重新载入</button></div><div class="float views" id="views"><button>正面</button><button>斜侧</button><button>侧面</button><button>近看</button><button>拆件</button></div></section>
 <section id="panel"><nav id="tabs"><button>眼型</button><button>捏脸</button><button>嘴型</button><button>口腔</button></nav>
 <div id="eyeModes" role="group" aria-label="眼型、眼眶与视窗工具" hidden><button>眼型</button><button>眼眶八点</button><button>视窗</button></div>
 <section id="eyePort" hidden><div id="portNote" role="status"></div><div id="portEdit"></div></section>
-<div id="presets"></div><div id="facebar" class="between" hidden><span>只调整脸颊和下巴</span><button id="sample">套用截图脸型</button></div>
+<div id="presets"></div><div id="facebar" class="between" hidden><span>只调整脸颊和下巴</span></div>
 <div id="mouthPicks" hidden></div><section id="samples" hidden><div id="fitViews" role="group" aria-label="试配视图"><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg>装配</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20v-5h6V9h6V4h6v16z"/></svg>台阶</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H3v16h6 M15 4h6v16h-6 M7 12h10 M9 10l-2 2 2 2 M15 10l2 2-2 2"/></svg>分离</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-12Z M9 15q0 3 3 3"/></svg>胶面</button><button><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12Q12 2 21 12Q12 22 3 12Z M12 2v20"/></svg>牙侧剖</button></div><div id="oralSet" role="group" aria-label="口腔款式"><button>素口腔</button><button>舌面</button><button>单虎牙</button><button>双虎牙</button><button title="连续无齿缝，共用牙根">连续平牙</button></div><div id="banks53"><button>牙排</button><button>舌面</button><button>联动嘴型</button><button>配合</button></div><button id="demo53" hidden>试用双虎牙</button><p id="fitInfo" role="status" aria-live="polite"></p></section><div id="rows"></div><section id="fitFooter" hidden><button id="exportParts" class="primary">导出嘴部试件</button><p>A · 随形粘合　先干装，再沿宽边点胶</p></section>
 <div id="detail" hidden><div class="between"><span id="selected"></span><button id="slow">精调 ×⅓</button><button id="clearpoint">还原此点</button></div>
 <svg id="pad" viewBox="0 0 360 196" aria-label="编辑画面右侧眼眶，同步另一侧"><defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#99e3d8" stroke-opacity=".1"/></pattern></defs><rect width="360" height="196" fill="url(#grid)"/><path d="M180 0V196 M0 98H360" stroke="#98dfd4" stroke-opacity=".23" stroke-dasharray="3 4"/><g id="diagram"><path id="ghost" fill="none" stroke="#96aeb9" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path id="outline" fill="#78dac425" stroke="#91e1cf" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g><text x="12" y="19">内眼角</text><text x="348" y="19" text-anchor="end">外眼角</text><g id="dots"></g></svg>
@@ -360,7 +360,6 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), presets=D.eyes;
 const aids=[0,24,40,56,80,104,120,136], labels=['内眼角','上睑 · 内','上睑 · 中','上睑 · 外','外眼角','下睑 · 外','下睑 · 中','下睑 · 内'];
 const emptyPoints=()=>Array.from({length:8},()=>[0,0]),fresh=()=>({v:[0,0,0,0,0],p:emptyPoints()});
 const empty=()=>({version:'DJ05',oral:0,toothGauge:0,dent:[0,0,0,0,0,0],dentalRev:54,portStyle:'B',port:[60,23.5,27,7,11],mouth:mouthDefault(),basis5:23,face:[0,0,0,0],index:0,styles:presets.map(fresh),show:true});
-const screenshot=[16,32,-46,-92];
 const extent=p=>{const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x=Math.min(...xs),y=Math.min(...ys);return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y}};
 // Offsets are interpolated along each lid, with zero end slopes at the shared corners.
 const basis=Array.from({length:160},(_,i)=>{
@@ -561,12 +560,12 @@ for(let ob of [head,face])ob.material.onBeforeCompile=sh=>{
  vec4 dye=texture2D(eyeField,vec2(abs(djXYZ.x),-djXYZ.z)/110.);
  outgoingLight=mix(outgoingLight, dye.rgb*(.76+.24*clamp(outgoingLight.r,0.,1.)),dye.a);
  }\n#include <opaque_fragment>`)};
-function paint(s){let sig=JSON.stringify([s.index,s.styles[s.index],s.show,s.face,filled,group<2?eyeMode:-1,group<2?[s.portStyle,s.port]:null]);if(sig===lastInk)return;lastInk=sig;let {pts,box}=shape(s);
+function paint(s){let sig=JSON.stringify([s.index,s.styles[s.index],s.show,s.face,filled,s.portStyle,s.port]);if(sig===lastInk)return;lastInk=sig;let {pts,box}=shape(s);
  brush.setTransform(1024/110,0,0,1024/110,0,0);brush.clearRect(0,0,110,110);
  if(s.show){brush.beginPath();pts.forEach(([x,y],i)=>i?brush.lineTo(x,y):brush.moveTo(x,y));brush.closePath();brush.lineJoin='round';
  if(filled){let g=brush.createLinearGradient(0,box.y,0,box.y+box.h);g.addColorStop(0,'#030406');g.addColorStop(1,'#0e191e');brush.fillStyle=g;brush.fill()}
  brush.lineWidth=filled?.52:1.04;brush.strokeStyle=filled?'#080b10':'#0b3532';brush.stroke();if(!filled){brush.lineWidth=.42;brush.strokeStyle='#53d6bd';brush.stroke()}}
- if(group<2&&eyeMode!==0&&s.show){const loop=sightLoop(s),warn=portGap(s).mm<3;
+ if(s.show){const loop=sightLoop(s),warn=portGap(s).mm<3;
   brush.beginPath();loop.forEach(([x,y],i)=>i?brush.lineTo(x,y):brush.moveTo(x,y));brush.closePath();brush.fillStyle=warn?'#ff9061':'#66dfc4';brush.fill();brush.lineWidth=.32;brush.strokeStyle='#112e32';brush.stroke()}
  mapEye.needsUpdate=true}
 function updateMesh(s){if(split)ensureSplit();let sig=s.face.join(',')+'/'+split;if(sig===lastMesh)return;lastMesh=sig;pos.set(base);for(let j=0;j<4;j++){if(!s.face[j])continue;let k=j*L,m=s.face[j]*.00001,kdata=faceKeys();for(let i=0;i<L;i++)pos[i]+=kdata[k+i]*m}attr.needsUpdate=true;
@@ -648,7 +647,7 @@ function gotoHistory(step){if(historyList[cursor+step]){state=JSON.parse(history
 $('undo').onclick=()=>gotoHistory(-1);$('redo').onclick=()=>gotoHistory(1);
 function refresh(){let o=shape(state),b=o.box;
  $('undo').disabled=!cursor;$('redo').disabled=cursor===historyList.length-1;
- $('mark').textContent=filled?'切换轮廓':'切换实色';$('show').textContent=state.show?'隐藏眼型':'显示眼型';
+ $('mark').textContent=filled?'切换轮廓':'切换实色';$('show').textContent=state.show?'隐藏眼型与视窗':'显示眼型与视窗';
  selectRow('presets',state.index);selectRow('tabs',group<2?0:group-1);
  const eyes=group<2,ports=eyes&&eyeMode===2;
  $('eyeModes').hidden=!eyes;$('eyePort').hidden=!ports;
@@ -663,10 +662,9 @@ function tab(i){group=i;$('rows').hidden=i===1;$('detail').hidden=i!==1;$('prese
  let [minus,plus,zero]=r.querySelectorAll('button'),el=r.querySelector('input');let input=v=>{slideValues()[j]=clamp(v,-100,100);if(group===0)state.show=true;refresh()};el.oninput=()=>input(+el.value);el.onchange=commit;el.onpointercancel=commit;
  minus.onclick=()=>{input(slideValues()[j]-1);commit()};plus.onclick=()=>{input(slideValues()[j]+1);commit()};zero.onclick=()=>{input(0);commit()};$('rows').append(r)});
  $('panel').scrollTop=0;refresh()}
-[...$('eyeModes').children].forEach((b,i)=>b.onclick=()=>{eyeMode=i;setTab(i===1?1:0);if(i===2)view(3)});
+[...$('eyeModes').children].forEach((b,i)=>b.onclick=()=>{eyeMode=i;setTab(i===1?1:0);if(i===2){if(!state.show){state.show=true;commit()}view(3)}});
 presets.forEach((r,i)=>{let b=document.createElement('button');b.innerHTML=`<svg viewBox="-30 -21 60 42"><path d="${pathData(r.p)}"/></svg>${r.name}`;b.onclick=()=>{state.index=i;state.show=true;fit=null;commit()};$('presets').append(b)});
 $('mark').onclick=()=>{filled=!filled;state.show=true;commit()};$('show').onclick=()=>{state.show=!state.show;commit()};
-$('sample').onclick=()=>{state.face=screenshot.slice();commit();flash('已套用 +16、+32、−46、−92')};
 $('reset').onclick=()=>{if(group===2)state.face=[0,0,0,0];else if(group===1)current().p=emptyPoints();else state.styles[state.index]=fresh();fit=null;commit()};
 const pad=$('pad'),dots=labels.map((label,i)=>{let node=document.createElementNS('http://www.w3.org/2000/svg','circle');node.setAttribute('aria-label',label);node.setAttribute('fill',i%4===0?'#ffbd6f':'#bc99ff');node.setAttribute('stroke-width',2);node.setAttribute('tabindex',0);node.onkeydown=e=>{let k=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key);if(k>=0){e.preventDefault();selected=i;nudge(k)}};$('dots').append(node);return node});
 function diagram(o){let b=o.box,ref=shape({...state,styles:state.styles.map(r=>({v:r.v,p:emptyPoints()}))});
@@ -1616,7 +1614,7 @@ const portSpecs=portRanges(empty());
 function syncPorts(){
  const mm=portGap(state).mm,el=$('portNote');
  el.style.color=mm<3||!state.show?'#ffad86':'#95e3d3';
- el.textContent=(state.portStyle==='legacy'?'旧草稿椭圆 · 还原视窗可切换 B 型 · ':'B 型 · 77% 弧顶 · 平底 · 圆滑扩口 · ')+(!state.show?'请点「显示眼型」查看视窗':(mm<3?'橙色视窗 · '+(mm===0?'与眼眶重叠':'不足 3 mm')+'，请调整':'薄荷色为视窗投影')+' · 含扩口投影净距 '+(Math.floor(mm*100)/100).toFixed(2)+' mm');
+ el.textContent=(state.portStyle==='legacy'?'旧草稿椭圆 · 还原视窗可切换 B 型 · ':'B 型 · 77% 弧顶 · 平底 · 圆滑扩口 · ')+(!state.show?'请点「显示眼型与视窗」查看视窗':(mm<3?'橙色视窗 · '+(mm===0?'与眼眶重叠':'不足 3 mm')+'，请调整':'薄荷色为视窗投影（非实际切孔）')+' · 含扩口投影净距 '+(Math.floor(mm*100)/100).toFixed(2)+' mm');
  for(const [i,row] of [...$('portEdit').children].entries()){
   let v=state.port[i],a=row.children[2];setPortRange(row,i,a);a.value=v;a.style.setProperty('--l','0%');a.style.setProperty('--r',100*(v-a.min)/(a.max-a.min)+'%');row.lastChild.textContent=v.toFixed(2)
  }
@@ -1650,7 +1648,9 @@ $('run4').onclick=build04;$('get4').onclick=()=>{if(zip4)download('DJ054-fit.zip
 
 
 
-if(new URLSearchParams(location.search||'').has('eyes')){eyeMode=2;setTab(0);view(3)}
+// V8 opens on the dedicated brow window editor; explicit legacy oral test URLs still work.
+const previewQuery=new URLSearchParams(location.search||'');
+if(previewQuery.has('eyes')||(!previewQuery.has('flat')&&!previewQuery.has('root')&&!['#try','#teeth','#normal'].includes(location.hash))){eyeMode=2;setTab(0);view(3)}
 </script><script id="studio-ui-script" type="text/plain">/* UI helpers only: no model state, algorithms, or oral-control indices. */
 (() => {
   const panel = document.getElementById('panel');
