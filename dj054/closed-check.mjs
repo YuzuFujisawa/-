@@ -54,7 +54,11 @@ for(const id of run.length?run:['1','3','2','4','5','6','smile','open']){
    const {moved,maxShift,limit,samples,before,after}=out.nose;
    assert(moved>0&&maxShift<=limit&&samples>1000);
    assert(after.min>before.min&&after.below<before.below);
-   if(id==='1')assert.equal(after.below,0);
+   if(['1','flat','fangs','extreme'].includes(id))assert.equal(after.below,0);
+   if(['flat','fangs','extreme'].includes(id)){
+    assert(out.nose.initial.below>0&&after.min>=3);
+    assert(out.nose.initial.min<after.min);
+   }
    console.log(id,JSON.stringify(out.nose));
   }else assert.equal(out.nose,null);
   assert.deepEqual(model.pos,before);
@@ -72,8 +76,16 @@ for(const id of run.length?run:['1','3','2','4','5','6','smile','open']){
    if(process.env.QA_PARTS)fs.writeFileSync(path.join(process.env.QA_PARTS,id+'-'+key+'.stl'),b);
    if(process.env.QA_ORIGINAL && id==='original')assert(Buffer.from(b).equals(fs.readFileSync(path.join(process.env.QA_ORIGINAL,key+'.stl'))));
    if(process.env.QA_OUT && id==='1')fs.writeFileSync(path.join(process.env.QA_OUT,key+'.stl'),b);
-   return STLAudit.inspect(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),{wall:{target:3,samples:8000,selfCheck:true}}).summary;
+   return STLAudit.inspect(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),{wall:{target:3,samples:8000,selfCheck:true,part:key,loops:out.qaLoops}}).summary;
   });
+  for(const [key,p] of Object.entries(report.parts)){
+   if(key==='insert')continue;
+   const w=p.result.wall,regions=Object.values(w.regions);
+   assert.equal(regions.reduce((sum,r)=>sum+r.accepted,0),w.accepted);
+   assert.equal(regions.reduce((sum,r)=>sum+r.below,0),w.belowTarget);
+   assert.equal(regions.reduce((sum,r)=>sum+r.shared,0),w.thinSharedVertex);
+   console.log(id,key,JSON.stringify(w.regions));
+  }
   const rows=Object.entries(report.parts).map(([k,p])=>[k,p.result.triangles,p.result.selfIntersection.potentialPairs,p.result.wall.median,p.result.wall.belowTarget,p.result.wall.accepted]);
   console.log(JSON.stringify({id,gap,rows,overlap:report.assembly.pairs.map(p=>p.volume),blocked:report.blocked,warning:report.warning}));
   assert.equal(report.blocked,false);assert.equal(report.assembly.pairs.length,opening?3:1);

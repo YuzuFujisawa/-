@@ -1,6 +1,6 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {performance} from 'node:perf_hooks';
 const read=name=>fs.readFileSync(new URL(name,import.meta.url),'utf8');
-const html=read('../DJ054.html'),app=read('app.js');
+const html=read('../V9-Preview.html'),app=read('app.js');
 const src=id=>html.match(new RegExp('<script id="'+id+'"(?: type="text/plain")?>([\\s\\S]*?)</script>'))?.[1];
 const lib=id=>{const mod={exports:{}};new Function('module','exports',src(id))(mod,mod.exports);return mod.exports};
 const THREE=lib('studio-three'),fflate=lib('studio-compress'),D=JSON.parse(src('studio-model-data').trim().slice('const D='.length,-1));

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {performance} from 'node:perf_hooks';
 
-const html=fs.readFileSync(new URL('../DJ054.html',import.meta.url),'utf8');
+const html=fs.readFileSync(process.env.PREVIEW_HTML||new URL('../V9-Preview.html',import.meta.url),'utf8');
 const scripts=[...html.matchAll(/<script id="([^"]+)"([^>]*)>([\s\S]*?)<\/script>/g)];
 const voidTags=new Set(['input','meta','link','br','hr','img']);
 const frames=[],windows=new Map(),errors=[];
@@ -75,6 +75,7 @@ const storage=new Map(),context={document,console:{log(){},warn(){},error(e){err
  requestAnimationFrame:fn=>{frames.push(fn);return frames.length},
  ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}},
 };
+if(process.env.PREVIEW_HTML)storage.set('dj053:arch:1','PRODUCTION DRAFT');
 context.window=context;ctx=vm.createContext(context);
 class FakeRenderer{
  constructor(){this.debug={};this.info={render:{triangles:0}};this.ratio=1}
@@ -96,20 +97,21 @@ assert(context.studioBoot.ready,$('studioBootMessage').textContent);
 assert.equal(test('eyeMode'),2);assert.equal($('tabs').children.length,4);assert.equal($('eyeModes').children.length,3);
 assert(!$('eyePort').hidden);assert.equal($('portEdit').children.length,5);
 assert.equal($('winRanges').children.length,5);
-const first=test('state.port[0]');$('sight0').value=first+.5;$('sight0').oninput();$('sight0').onchange();flush();
-assert.equal(test('state.port[0]'),first+.5);
-$('fullBuild').onclick();
-assert($('whole').open);assert.equal(+$('port0').value,first+.5);
-assert.match($('eyeGap').textContent,/净距/);
-$('port0').value=first+1;$('port0').oninput();$('port0').onchange();flush();
-assert.equal(+$('sight0').value,first+1);
+const first=test('state.port[0]');$('sight0').value=first+1;$('sight0').oninput();$('sight0').onchange();flush();
 assert.equal(test('state.port[0]'),first+1);
+$('fullBuild').onclick();
+assert($('whole').open);assert.equal(+$('port0').value,first+1);
+assert.match($('eyeGap').textContent,/净距/);
+$('port0').value=first+2;$('port0').oninput();$('port0').onchange();flush();
+assert.equal(+$('sight0').value,first+2);
+assert.equal(test('state.port[0]'),first+2);
+assert.equal(test('state.portStyle'),'B');assert.equal(+$('sight0').min,50);assert.equal(+$('sight0').max,80);assert.equal(+$('sight0').step,1);
 // Force a collision by choosing legal parameters searched from the actual curve.
-test('state.port=[48,39,39,12,-10];see4()');
-if(test('gap2D(shape(state).pts,sightLoop(state)).mm')>=3){
- test('for(let d=48;d<=94;d+=2){state.port=[d,39,39,12,0];if(gap2D(shape(state).pts,sightLoop(state)).mm<3)break}see4()')
+test('state.port=[50,39,39,12,-10];see4()');
+if(test('portGap(state).mm')>=3){
+ test('for(let d=50;d<=80;d+=2){state.port=[d,39,39,12,0];if(portGap(state).mm<3)break}see4()')
 }
-assert(test('gap2D(shape(state).pts,sightLoop(state)).mm')<3);assert($('run4').disabled);
+assert(test('portGap(state).mm')<3);assert($('run4').disabled);
 $('reset4').onclick();flush();assert(!$('run4').disabled);
 $('exit4').onclick();assert(!$('whole').open);
 $('eyeModes').children[1].onclick();flush();assert(!$('detail').hidden&&$('eyePort').hidden);
@@ -134,4 +136,7 @@ $('oralSet').children[3].onclick();flush();assert($('m9')&&!$('m9').disabled);
 $('undo').onclick();flush();assert.equal(test('state.oral'),4);assert(!$('m9'));
 assert.equal(test('(()=>{const old=exportState();delete old.toothGauge;return clean(old).toothGauge})()'),0);
 assert.equal(test('audit(lipTool(spec(state),field(state))).edges'),0);
+if(process.env.PREVIEW_HTML){
+ assert.equal(storage.get('dj053:arch:1'),'PRODUCTION DRAFT');assert(storage.has('mogusha:v9-preview:1'));
+}
 console.log('PASS full staged page, actual preview geometry, eye subpages, synchronized view-window controls, gap guard, split, flat teeth (simulated DOM/GPU)');

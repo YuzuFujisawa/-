@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 import {Worker as NodeWorker} from 'node:worker_threads';
 import {createRequire} from 'node:module';
-const html=fs.readFileSync(new URL('../DJ054.html',import.meta.url),'utf8'),source=html.match(/<script id="printQA-worker-source" type="text\/plain">([\s\S]*?)<\/script>/)[1];
+const html=fs.readFileSync(new URL('../V9-Preview.html',import.meta.url),'utf8'),source=html.match(/<script id="printQA-worker-source" type="text\/plain">([\s\S]*?)<\/script>/)[1];
 const elems=new Map();
 class El{constructor(){this.hidden=false;this.checked=false;this.disabled=false;this.textContent='';this.children=[]}append(...a){this.children.push(...a)}replaceChildren(...a){this.children=a}querySelectorAll(){return ['run4','get4','printQA-ack','printQA-report','exit4'].map($)}}
 function $(id){if(!elems.has(id))elems.set(id,new El());return elems.get(id)}
@@ -13,7 +13,7 @@ class WorkerMock{
  async postMessage(data){
   const code=await urls.get(this.url).text();if(this.dead)return;
   this.worker=new NodeWorker("const {parentPort}=require('node:worker_threads');global.self={postMessage:m=>parentPort.postMessage(m)};"+code+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});
-  this.worker.on('message',m=>this.onmessage?.({data:m}));this.worker.on('error',e=>this.onerror?.(e));this.worker.postMessage(data,[data]);
+  this.worker.on('message',m=>this.onmessage?.({data:m}));this.worker.on('error',e=>this.onerror?.(e));this.worker.postMessage(data,[data.bytes]);
  }
  terminate(){this.dead=true;this.worker?.terminate()}
 }
@@ -34,7 +34,7 @@ await $('run4').onclick();
 console.log($('msg4').textContent);
 $('printQA-report').onclick();
 const report=JSON.parse(files.get('DJ054-print-qa.json'));
-assert.equal(report.version,5);
+assert.equal(report.version,9);
 const nose=report.results.nose;
 assert(nose.maxShift>0&&nose.maxShift<=.90);
 assert(nose.before.min<3&&nose.after.min>=3&&nose.after.below===0);
@@ -49,6 +49,12 @@ $('get4').onclick();
 const zip=fflate.unzipSync(files.get('DJ054-fit.zip'));
 for(const key of ['front','back']){
  const wall=report.results.parts[key].result.wall;
+ const regions=Object.values(wall.regions);
+ assert.equal(regions.reduce((n,r)=>n+r.accepted,0),wall.accepted);
+ assert.equal(regions.reduce((n,r)=>n+r.below,0),wall.belowTarget);
+ assert.equal(regions.reduce((n,r)=>n+r.shared,0),wall.thinSharedVertex);
+ assert(regions.every(r=>r.accepted>0));
+ console.log(key,JSON.stringify(wall.regions));
  assert(wall.thinSharedVertex>0&&wall.thinSharedVertex<wall.belowTarget);
  assert.equal(wall.thinSamples[0].sharedVertex,true);
  console.log(key,'sharedVertex',wall.thinSharedVertex,'of',wall.belowTarget);

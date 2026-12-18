@@ -1,6 +1,46 @@
 /* Read-only, sampled normal-ray thickness. The nearest hit is not proof of physical wall thickness. */
 (() => {
 'use strict';
+// Classify the origin of each accepted ray on the exported DJ054 mesh.
+// This is a location hint. Aperture edges can yield short, oblique hits.
+function regionCounter(part,loops){
+ if(part!=='front'&&part!=='back')return null;
+ const rows={};
+ for(const name of part==='front'?['眼眶附近','视窗附近','鼻下及口周','其余前脸']:['通风孔附近','颈口附近','其余后壳'])
+  rows[name]={accepted:0,below:0,shared:0,minimum:null,position:null};
+ function near(loop,x,t){
+  if(!loop?.length)return false;
+  let a=loop[loop.length-1];
+  for(const b of loop){
+   const u=b[0]-a[0],v=b[1]-a[1],dx=x-a[0],dt=t-a[1];
+   const k=Math.max(0,Math.min(1,(dx*u+dt*v)/(u*u+v*v||1)));
+   if((dx-k*u)**2+(dt-k*v)**2<=25)return true;
+   a=b;
+  }
+  return false;
+ }
+ function locate([X,y,z]){
+  const x=Math.abs(X),t=-z;
+  if(part==='back'){
+   const col=Math.round(x/32),row=Math.round((z+60)/35);
+   if(y>=68&&col<=2&&row>=0&&row<=4&&!(col===2&&row===4)&&
+      (x-32*col)**2+(z+60-35*row)**2<=13**2)return '通风孔附近';
+   if(z<=-65&&Math.abs(Math.hypot(x/79,(y-36)/85)-1)<.09)return '颈口附近';
+   return '其余后壳';
+  }
+  if(y<-17&&near(loops?.eye,x,t))return '眼眶附近';
+  if(y<-35&&near(loops?.port,x,t))return '视窗附近';
+  if(y<-60&&x<=30&&t>=65&&t<=138)return '鼻下及口周';
+  return '其余前脸';
+ }
+ function count(pt,distance,below,shared){
+  const r=rows[locate(pt)];
+  r.accepted++;
+  if(below){r.below++;if(shared)r.shared++}
+  if(r.minimum===null||distance<r.minimum){r.minimum=distance;r.position=pt}
+ }
+ return {rows,count};
+}
 function measure(vertices,faces,valid,lo,hi,options,progress){
  const target=Number(options.target),requested=Number(options.samples);
  if(!Number.isFinite(target)||target<=0||target>1e8)throw Error('目标壁厚必须为正数。');
@@ -57,6 +97,7 @@ function measure(vertices,faces,valid,lo,hi,options,progress){
   return {distance,hit};
  }
  // Stratified area sampling. Seeded barycentric positions avoid bias toward triangle centroids, including on coarse meshes.
+ const regions=regionCounter(options.part,options.loops);
  const values=[],thin=[],invalid={noHit:0,obliqueOrWrongDirection:0};
  // A grazing ray near an opening can hit the neighboring facet.
  // Flag these readings for review, without discarding any warnings.
@@ -75,7 +116,10 @@ function measure(vertices,faces,valid,lo,hi,options,progress){
   else{
    const q=normal(h.hit),alignment=d[0]*q[0]+d[1]*q[1]+d[2]*q[2];
    if(alignment<.5)invalid.obliqueOrWrongDirection++;
-   else {values.push(h.distance);if(Math.abs(h.distance-target)<=comparisonTolerance)nearTarget++;else if(h.distance<target-comparisonTolerance){
+   else {
+    const low=h.distance<target-comparisonTolerance;
+    regions?.count(p,h.distance,low,low&&sharesVertex(face,h.hit));
+    values.push(h.distance);if(Math.abs(h.distance-target)<=comparisonTolerance)nearTarget++;else if(h.distance<target-comparisonTolerance){
     below++;
     const sharedVertex=sharesVertex(face,h.hit);
     if(sharedVertex)thinSharedVertex++;
@@ -88,7 +132,7 @@ function measure(vertices,faces,valid,lo,hi,options,progress){
  const quantile=q=>values.length?values[Math.floor((values.length-1)*q)]:null;
  let selfIntersection=null;
  if(options.selfCheck){progress('检测非相邻三角面交叠',.98);selfIntersection=globalThis.PrintIntersection.scan(vertices,faces,bounds,order,nodes,eps,progress,options.pairLimit||20000000)}
- return {selfIntersection,method:'面积分层抽样，沿面片内向法线到最近交点；对面法线相对射线夹角 <= 60°，非全局最小壁厚',target,requested,accepted:values.length,rejected:requested-values.length,invalid,belowTarget:below,thinSharedVertex,nearTarget,comparisonTolerance,minimumSample:quantile(0),p05:quantile(.05),median:quantile(.5),p95:quantile(.95),maximumSample:quantile(1),epsilon:eps,thinSamples:thin.slice(0,160),markerLimit:160};
+ return {regions:regions?.rows,selfIntersection,method:'面积分层抽样，沿面片内向法线到最近交点；对面法线相对射线夹角 <= 60°，非全局最小壁厚',target,requested,accepted:values.length,rejected:requested-values.length,invalid,belowTarget:below,thinSharedVertex,nearTarget,comparisonTolerance,minimumSample:quantile(0),p05:quantile(.05),median:quantile(.5),p95:quantile(.95),maximumSample:quantile(1),epsilon:eps,thinSamples:thin.slice(0,160),markerLimit:160};
 }
 globalThis.WallAudit={measure};
 })();

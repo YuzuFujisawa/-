@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
 import {Worker as NodeWorker} from 'node:worker_threads';
 import './print-preflight.js';
-const html=fs.readFileSync(new URL('../DJ054.html',import.meta.url),'utf8'),source=html.match(/<script id="printQA-worker-source" type="text\/plain">([\s\S]*?)<\/script>/)[1],ui=fs.readFileSync(new URL('print-qa-ui.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../V9-Preview.html',import.meta.url),'utf8'),source=html.match(/<script id="printQA-worker-source" type="text\/plain">([\s\S]*?)<\/script>/)[1],ui=fs.readFileSync(new URL('print-qa-ui.js',import.meta.url),'utf8');
 const elems=new Map();
 class El{constructor(){this.hidden=false;this.checked=false;this.disabled=false;this.textContent='';this.children=[]}append(...a){this.children.push(...a)}replaceChildren(...a){this.children=a}querySelectorAll(){return ['run4','get4','printQA-ack','printQA-report','exit4'].map($)}}
 function $(id){if(!elems.has(id))elems.set(id,new El());return elems.get(id)}
@@ -13,7 +13,7 @@ class WorkerMock{
  async postMessage(data){
   const code=await urls.get(this.url).text();if(this.dead)return;
   this.worker=new NodeWorker("const {parentPort}=require('node:worker_threads');global.self={postMessage:m=>parentPort.postMessage(m)};"+code+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});
-  this.worker.on('message',m=>this.onmessage?.({data:m}));this.worker.on('error',e=>this.onerror?.(e));this.worker.postMessage(data,[data]);
+  this.worker.on('message',m=>this.onmessage?.({data:m}));this.worker.on('error',e=>this.onerror?.(e));this.worker.postMessage(data,[data.bytes]);
  }
  terminate(){this.dead=true;this.worker?.terminate()}
 }
