@@ -1,0 +1,14 @@
+#whole #fit103{margin:12px 0;border:1px solid #43606d;background:#132630;border-radius:12px;padding:0 12px;color:#d3e6ee;font-size:14px;line-height:1.55}
+#fit103 summary{cursor:pointer;color:#a9eddb;font-weight:650;padding:13px 0}
+#whole #fit103 p{margin:0 0 12px;font-size:13px;color:#c3d6e0}
+#fit103 .fit103-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+#whole #fit103 input{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin:4px 0 0;accent-color:#8cddc9}
+#whole #fit103 input[type=text]{background:#0e1922;color:#eff8fc;font-size:16px;border:1px solid #557380;border-radius:8px;padding:7px}
+#fit103 input::placeholder{color:#98adb9}
+#fit103 .fit103-scale{display:flex;justify-content:space-between;font-size:12px;color:#b5c9d4}
+#whole #fit103-default{width:100%;min-height:44px;font-size:13px;margin:12px 0}
+#whole .fit103-result{font-variant-numeric:tabular-nums;border-color:#5c8090}
+#whole .fit103-result h4{font-size:15px}
+#whole .fit103-result.warn h4{color:#ffd194}
+#whole .fit103-result.bad h4{color:#ffaba5}
+#whole .fit103-result p:last-child{color:#b5c9d4}

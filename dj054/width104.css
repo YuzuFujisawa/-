@@ -1,0 +1,10 @@
+#panel #facebar{margin:10px 0 4px;padding:10px 12px;background:#11202b;border-radius:14px;border:1px solid #354957}
+#facebar .w104-caption,#whole .w104-print{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+#facebar .w104-caption span,#facebar p{font-size:12px;color:#b5c8d2}
+#facebar p{line-height:1.45;margin:5px 0 0}
+#w104-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+#panel #w104-buttons button{min-height:44px;padding:5px;background:#263a49;font-weight:600;color:#d4e4ea}
+#panel #w104-buttons .on{background:#9fe3d6;color:#112c2d}
+#whole .w104-print{padding:2px 0}
+#whole #w104-edit{min-height:44px;color:#afe9dd}
+#whole #w104-current{color:#afe9dd}

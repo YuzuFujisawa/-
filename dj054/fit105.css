@@ -1,0 +1,14 @@
+#whole .s105 summary{cursor:pointer;min-height:44px;line-height:44px;color:#a9eddb;font-size:14px}
+#whole .s105 svg{display:block;width:100%;max-width:420px;aspect-ratio:3/2;background:#101c23;overflow:hidden}
+#whole .s105 div{margin-bottom:10px}
+#whole #pad105{margin-bottom:12px}
+#whole .pos105 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+#whole .pos105 th,#whole .pos105 td{padding:7px 2px;border-bottom:1px solid #395360;text-align:right}
+#whole .pos105 th:first-child,#whole .pos105 td:first-child{text-align:left}
+#whole .pos105 th{color:#bdd0db;font-weight:500}
+#whole .pos105 .chosen{background:#25484b;font-weight:650}
+#whole .pos105 .low{color:#ffd194}
+#whole .pos105 p{color:#c3d6e0;margin-top:8px}
+#whole #stop105:not([hidden]){display:block;width:100%;min-height:44px;margin:8px 0;color:#ffd194}
+#whole #stop105[hidden]{display:none}
+@media(max-width:400px){#whole #printQA{padding:8px}#whole .pos105 table{font-size:12px}#whole .printQA-part{padding:8px}}

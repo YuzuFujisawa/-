@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蘑菇莎 · 侧宽对照</title>
+<style>
+*{box-sizing:border-box}body{background:#111a22;color:#eff5f6;font:15px/1.6 system-ui,sans-serif;margin:0}
+main{max-width:780px;margin:auto;padding:16px}h1{font-size:22px;margin:0 0 6px}p{margin:6px 0 14px;color:#bdcbd5}
+nav{display:flex;gap:6px;margin:8px 0}button{font:inherit;flex:1;padding:8px 2px;min-height:44px;background:#263644;color:inherit;border-radius:10px;border:0;cursor:pointer}button[aria-pressed=true]{background:#a6e3d4;color:#12212b;font-weight:650}
+figure{position:relative;margin:12px 0;border-radius:14px;overflow:hidden;background:#293546;--x:50%}
+figure{cursor:ew-resize;user-select:none}img{width:100%;display:block;pointer-events:none}#base{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+figure:after{position:absolute;content:"";left:var(--x);top:0;bottom:0;width:2px;background:#cbffed;pointer-events:none}
+figcaption{position:absolute;inset:auto 10px 10px;display:flex;justify-content:space-between;pointer-events:none}b{padding:5px 10px;border-radius:8px;background:#111c25dc;font-size:13px}
+input{width:100%;margin:0;min-height:40px;accent-color:#a6e3d4}label{display:block;color:#c2d3dc;font-size:14px}strong{color:#a6e3d4}
+</style>
+<main>
+<h1>头壳侧宽对照 · V10.4</h1>
+<p>全 −100 脸型 · 实际 STL，正交投影。米色为前壳，蓝色为后壳。</p>
+<nav id="views" aria-label="观察角度"><button value="front">正面</button><button value="angle">斜侧</button><button value="side">侧面</button><button value="temple">耳根</button></nav>
+<figure id="frame">
+<img id="sized" alt="加宽后的 STL 渲染"><img id="base" alt="原宽 STL 渲染">
+<figcaption><b>原宽</b><b id="name"></b></figcaption>
+</figure>
+<label>拖动分隔线对照轮廓<input type="range" min="0" max="100" value="50" aria-label="原宽画面占比" id="divider"></label>
+<nav id="sizes" aria-label="对照档位"><button value="W4">每侧 +4 mm</button><button value="W8">每侧 +8 mm</button></nav>
+<p aria-live="polite">最小间距试算：13.40 → <strong id="value"></strong> mm。<br>以 58 cm 头围模拟，每侧目标 20 mm（含内衬）。<span id="offset"></span>尚未试戴。</p>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let size='W8',angle='front';
+function update(){
+ el('sized').src=size+'-'+angle+'.png';el('base').src='original-'+angle+'.png';
+ el('name').textContent='每侧 +'+size[1]+' mm';
+ el('value').textContent=size==='W8'?'20.66':'17.12';
+ el('offset').textContent=size==='W8'?'头部前移 5 mm 后降至 17.31 mm。':'基准位置仍低于目标。';
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===size||b.value===angle));
+}
+for(const b of el('views').children)b.onclick=()=>{angle=b.value;update()};
+for(const b of el('sizes').children)b.onclick=()=>{size=b.value;update()};
+const slider=el('divider'),frame=el('frame');
+slider.oninput=()=>frame.style.setProperty('--x',slider.value+'%');
+function slide(e){const r=frame.getBoundingClientRect();slider.value=(e.clientX-r.left)*100/r.width;slider.oninput()}
+frame.style.touchAction='pan-y';
+frame.onpointerdown=e=>{frame.setPointerCapture(e.pointerId);slide(e)};
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))slide(e)};
+update();
+</script></html>
